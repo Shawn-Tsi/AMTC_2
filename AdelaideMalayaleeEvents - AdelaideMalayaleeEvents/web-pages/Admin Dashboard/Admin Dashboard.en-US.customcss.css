@@ -1,0 +1,82 @@
+.admin-container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.event-list {
+    margin-top: 20px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.event-card {
+    padding: 15px;
+    border-bottom: 1px solid #ccc;
+    background-color: #fafafa;
+}
+
+.event-card:last-child {
+    border-bottom: none;
+}
+
+.event-title {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.event-actions {
+    margin-top: 10px;
+}
+
+.edit-controls {
+    margin-top: 10px;
+}
+
+button {
+    padding: 8px 14px;
+    margin-right: 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.edit {
+    background-color: #1565c0;
+    color: white;
+}
+
+.approve {
+    background-color: #2e7d32;
+    color: white;
+}
+
+.reject {
+    background-color: #c62828;
+    color: white;
+}
+.error {
+    color: red;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #ccc;
+    border-top: 2px solid #333;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-left: 6px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}

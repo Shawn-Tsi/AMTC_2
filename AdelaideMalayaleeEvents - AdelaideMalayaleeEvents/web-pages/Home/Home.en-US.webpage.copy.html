@@ -1,0 +1,95 @@
+<div data-component-theme="portalThemeColor10" class="row sectionBlockLayout text-start" style="display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 8px; opacity: 1; border: 0px solid rgb(153, 71, 12); background-image: linear-gradient(0deg, rgba(153, 71, 12, 0.2), rgba(153, 71, 12, 0.2));">
+  <div class="container" style="padding: 0px; display: flex; flex-wrap: wrap;">
+    <div class="col-lg-12 columnBlockLayout" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 250px; margin: 0px; padding: 0%; justify-content: center;"><iframe frameborder="0" src="https://www.biblegateway.com/votd/get/?format=html&amp;version=NIV" style="width: 192%; height: 95px; max-width: 100%; margin-left: auto; margin-right: auto;"></iframe></div>
+  </div>
+</div>
+<!-- ABOUT US -->
+<div style="background: #fdf6f7; padding: 72px 0;">
+  <div class="container">
+    <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center;">
+      <!-- Text -->
+      <div style="flex: 1; min-width: 280px;">
+        <p style="color: #7a1c2e; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.78rem; margin: 0 0 10px; font-family: Georgia,serif;">Connecting the Malayalee Community Across Adelaide</p>
+        <h2 style="font-family: Georgia,serif; color: #2c0a12; font-size: 2rem; margin: 0 0 20px; line-height: 1.3;">Discover Malayalee Events Across Adelaide</h2>
+        <p style="color: #5a3040; line-height: 1.85; margin: 0 0 16px; font-size: 1rem;">Welcome to Adelaide Malayalee Events, a shared platform where Malayalee communities, churches, associations, and organizers across Adelaide can showcase upcoming events, celebrations, cultural programs, and gatherings. Discover what’s happening around you, explore community events in one place, and book tickets easily. From cultural festivals and stage shows to family gatherings and youth programs, stay connected with the vibrant Malayalee life of Adelaide.</p>
+      </div>
+      <!-- About Us Slideshow -->
+      <div style="flex: 1; min-width: 280px;">
+        <div style="position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(122,28,46,0.15); aspect-ratio: 4/3; background: #2c0a12;">
+          <div class="ab-slide ab-active" style="position: relative;"><img src="/Events-3.jpg" alt="Worship service" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div class="ab-slide" style="position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s ease;"><img src="/Events-2.jpg" alt="Cultural festivals" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div class="ab-slide" style="position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s ease;"><img src="/Events-4.jpg" alt="Community outreach" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div class="ab-slide" style="position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s ease;"><img src="/Events.jpg" alt="Community gathering" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div class="ab-slide" style="position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s ease;"><img src="{fx:https://adelaidemarthomachurch.sharepoint.com/:i:/s/AMTCAdelaideUniProject/IQAQOuwTJ0xRRb64AFXEbeHoAXW-3sHg6ITcxJ7HjDew36o?e=8ObLjp
+}" alt="Food Festival" name="Food Festival.png" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <button class="ab-prev" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; font-size: 1rem; color: white; backdrop-filter: blur(4px); z-index: 2;">←</button><button class="ab-next" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; font-size: 1rem; color: white; backdrop-filter: blur(4px); z-index: 2;">→</button>
+          <div class="ab-dots" style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- JS for Events slider (Will move to customjs file later) -->
+  <script>
+    (function(){
+      const abSlides = document.querySelectorAll(".ab-slide");
+      const abDots   = document.querySelector(".ab-dots");
+      let abCur = 0, abTimer;
+      if (!abSlides.length) return;
+
+      abSlides.forEach(function(s,i){
+        if(i>0){ s.style.position="absolute"; s.style.inset="0"; s.style.opacity="0"; s.style.transition="opacity 0.7s ease"; }
+        const d = document.createElement("button");
+        d.style.cssText="width:8px;height:8px;border-radius:50%;border:none;cursor:pointer;padding:0;transition:all 0.2s;";
+        d.style.background = i===0 ? "white" : "rgba(255,255,255,0.4)";
+        d.addEventListener("click", function(){ abGo(i); });
+        if(abDots) abDots.appendChild(d);
+      });
+
+      function abGo(n){
+        abSlides[abCur].style.opacity="0";
+        abSlides[abCur].style.position="absolute";
+        if(abDots) abDots.children[abCur].style.background="rgba(255,255,255,0.4)";
+        abCur = (n + abSlides.length) % abSlides.length;
+        abSlides[abCur].style.opacity="1";
+        abSlides[abCur].style.position= abCur===0 ? "relative" : "absolute";
+        if(abDots) abDots.children[abCur].style.background="white";
+        clearInterval(abTimer);
+        abTimer = setInterval(function(){ abGo(abCur+1); }, 3500);
+      }
+
+      const abPrev = document.querySelector(".ab-prev");
+      const abNext = document.querySelector(".ab-next");
+      if(abPrev) abPrev.addEventListener("click", function(){ abGo(abCur-1); });
+      if(abNext) abNext.addEventListener("click", function(){ abGo(abCur+1); });
+      abTimer = setInterval(function(){ abGo(abCur+1); }, 3500);
+    })();
+  </script>
+  <section style="background: #fdf6f7; padding: 80px 0; position: relative; overflow: hidden;">
+    <!-- Dot background texture -->
+    <div style="text-align: center; margin-bottom: 48px;">
+      <span style="display: inline-block; color: #7a1c2e; font-family: Georgia,serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 12px;">What's On</span>
+      <h2 style="font-family: Georgia,serif; font-size: clamp(1.8rem,4vw,2.4rem); color: #2c0a12; margin: 0 0 14px; line-height: 1.2;">Upcoming Events</h2>
+      <p style="color: #7a4a55; font-family: Georgia,serif; font-style: italic; font-size: 1rem; line-height: 1.8; margin: 0 auto; max-width: 480px;">Join us for our next community gathering.</p>
+    </div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(122,28,46,0.06) 1px, transparent 1px); background-size: 28px 28px;"></div>
+    <div class="container" style="position: relative; z-index: 1;">
+      <!-- Section Header --><!-- Featured Event Card -->
+      <div style="max-width: 560px; margin: 0 auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 48px rgba(80,10,25,0.14); border: 1px solid rgba(122,28,46,0.1);">
+        <!-- Top accent bar -->
+        <div style="height: 5px; background: linear-gradient(90deg,#7a1c2e,#a83250);"></div>
+        <!-- Event photo — replace /Events-6.jpg with actual upcoming event image when we fix events -->
+        <div style="position: relative; overflow: hidden; aspect-ratio: 16/9;">
+          <img src="/Events-6.jpg" alt="Upcoming community event at Adelaide Mar Thoma Church" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" style="width: 104%; height: 104%; object-fit: cover; display: block; transition: transform 0.4s ease; margin-left: auto; margin-right: auto;"><!-- Overlay label -->
+          <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(78,15,29,0.8)); padding: 32px 24px 18px;"><span style="color: rgba(255,255,255,0.75); font-family: Georgia,serif; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;">Adelaide Mar Thoma Church</span></div>
+        </div>
+        <!-- Card footer -->
+        <div style="padding: 24px 28px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+          <p style="font-family: Georgia,serif; font-style: italic; color: #7a4a55; font-size: 0.9rem; margin: 0; line-height: 1.6;">See what we have planned<br>for our next gathering.</p>
+          <a href="/Event-Highlights" onmouseover="this.style.background='#4e0f1d';this.style.transform='translateY(-2px)';this.style.boxShadow='0 10px 24px rgba(122,28,46,0.35)'" onmouseout="this.style.background='#7a1c2e';this.style.transform='translateY(0)';this.style.boxShadow='0 6px 18px rgba(122,28,46,0.3)'" style="display: inline-flex; align-items: center; gap: 8px; background: #7a1c2e; color: white; padding: 12px 26px; border-radius: 999px; text-decoration: none; font-family: Georgia,serif; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.04em; box-shadow: 0 6px 18px rgba(122,28,46,0.3); transition: background 0.2s, transform 0.2s, box-shadow 0.2s; white-space: nowrap;">
+            View Details
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

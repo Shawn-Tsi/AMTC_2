@@ -1,0 +1,100 @@
+<div class="row sectionBlockLayout text-start" style="min-height: auto; padding: 8px;">
+    <div class="container" style="display: flex; flex-wrap: wrap;">
+      <div class="col-lg-12 columnBlockLayout" style="padding: 16px; margin: 60px 0px; min-height: 200px;"></div>
+      <h1>Payment Preview</h1>    
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="payment.css">
+</head>
+<body>
+  <div class="payment-page">
+    <header class="payment-header">
+      <h1>Secure Checkout</h1>
+      <p>Choose Visa, Gift Card, Apple Pay, PayPal, or another wallet.</p>
+    </header>
+
+    <section class="payment-grid">
+      <div class="payment-panel">
+        <div class="payment-methods">
+          <h2>Payment methods</h2>
+          <div class="method-card selected" data-method="card">
+            <strong>Visa / Credit Card</strong>
+            <p>Enter card details to pay directly.</p>
+          </div>
+          <div class="method-card" data-method="gift">
+            <strong>Gift Card</strong>
+            <p>Redeem a gift code instantly.</p>
+          </div>
+          <div class="method-card" data-method="apple">
+            <strong>Apple Pay</strong>
+            <p>Use your Apple device for fast checkout.</p>
+          </div>
+          <div class="method-card" data-method="paypal">
+            <strong>PayPal</strong>
+            <p>Pay with your PayPal account.</p>
+          </div>
+          <div class="method-card" data-method="wallet">
+            <strong>Digital Wallet</strong>
+            <p>Google Pay, Samsung Pay, or similar.</p>
+          </div>
+        </div>
+
+        <div class="payment-form">
+          <div class="form-section" data-section="card">
+            <h3>Credit Card Details</h3>
+            <label>Cardholder name<input type="text" placeholder="Full name"></label>
+            <label>Card number<input type="text" placeholder="1234 5678 9012 3456"></label>
+            <div class="inline-fields">
+              <label>Expiry<input type="text" placeholder="MM/YY"></label>
+              <label>CVC<input type="text" placeholder="123"></label>
+            </div>
+          </div>
+
+          <div class="form-section hidden" data-section="gift">
+            <h3>Gift Card Redemption</h3>
+            <label>Gift code<input type="text" placeholder="Enter your gift card code"></label>
+            <p class="note">This is a visual preview only; no actual gift code will be validated.</p>
+          </div>
+
+          <div class="form-section hidden" data-section="apple">
+            <h3>Apple Pay</h3>
+            <p>Tap the Apple Pay button on your device to complete the purchase.</p>
+          </div>
+
+          <div class="form-section hidden" data-section="paypal">
+            <h3>PayPal</h3>
+            <p>You will be redirected to PayPal to finish payment.</p>
+          </div>
+
+          <div class="form-section hidden" data-section="wallet">
+            <h3>Digital Wallet</h3>
+            <p>Choose a digital wallet such as Google Pay or Samsung Pay.</p>
+          </div>
+
+          <button id="payButton">Pay $49.99</button>
+          <p class="status-text">This is a demo page to show the visible checkout experience only.</p>
+        </div>
+      </div>
+
+      <aside class="summary-panel">
+        <div class="summary-box">
+          <h2>Order Summary</h2>
+          <div class="summary-row"><span>Ticket</span><span>$45.00</span></div>
+          <div class="summary-row"><span>Fee</span><span>$4.99</span></div>
+          <div class="summary-total"><span>Total</span><span>$49.99</span></div>
+        </div>
+        <div class="summary-box small">
+          <h3>Accepted</h3>
+          <ul>
+            <li>Visa / Mastercard</li>
+            <li>Gift Card</li>
+            <li>Apple Pay</li>
+            <li>PayPal</li>
+            <li>Digital wallets</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+  </div>
+  <script src="payment.js"></script>

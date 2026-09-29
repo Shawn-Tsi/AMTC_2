@@ -1,0 +1,62 @@
+<div class="row sectionBlockLayout text-start" style="padding: 8px;">
+  <div class="container">
+    <h1>Event Calendar</h1>
+  </div>
+</div>
+
+<div class="calendar-app">
+  <!-- LEFT SIDE -->
+  <div>
+    <div class="calendar-header">
+      <div class="calendar-title" id="calendarTitle">Month YYYY</div>
+      <div class="calendar-nav">
+        <button class="btn" id="prevMonthBtn">◀ Prev</button>
+        <button class="btn" id="nextMonthBtn">Next ▶</button>
+        <button class="btn" id="todayBtn">Today</button>
+      </div>
+    </div>
+
+    <table class="calendar-grid">
+      <thead>
+        <tr>
+          <th>Sun</th><th>Mon</th><th>Tue</th>
+          <th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+        </tr>
+      </thead>
+      <tbody id="calendarBody"></tbody>
+    </table>
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div>
+    <div class="events-panel-header">
+      <div>
+        <div class="events-title" id="eventsTitle">Events</div>
+        <div class="events-subtitle" id="eventsSubtitle">Select a date</div>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span>Dates with events</span>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <select id="filterCategory">
+        <option value="">All categories</option>
+        <option value="Music">Music</option>
+        <option value="Comedy">Comedy</option>
+      </select>
+
+      <select id="filterPrice">
+        <option value="">All prices</option>
+        <option value="free">Free</option>
+        <option value="paid">Paid</option>
+      </select>
+    </div>
+
+    <div class="events-list" id="eventsList"></div>
+  </div>
+</div>
+
+{{ 'Event Highlights.en-US.customcss.css' | webfileurl }}
+{{ 'Event Highlights.en-US.customjs.js' | webfileurl }}

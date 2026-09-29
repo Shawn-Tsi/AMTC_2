@@ -1,0 +1,141 @@
+<div>
+
+    <header class="page-header" style="text-align:center; margin-top:40px;">
+      <h1>Event Gallery</h1>
+      <p>
+        Explore moments from past Malayalee events, cultural celebrations,
+        and community gatherings.
+      </p>
+    </header>
+
+<!--LIQUID CODE FOR FETCHXML-->
+{% fetchxml events %}
+<fetch top="10">
+  <entity name="cr301_eventslist">
+    <all-attributes />
+  </entity>
+</fetch>
+{% endfetchxml %}
+
+<p>Records found: {{ events.results.entities.size }}</p>
+
+<!--DATA FROM DATAVERSE INTO A STRUCTURED FORMAT-->
+<script>
+  window.eventsData = JSON.parse(`[
+    {% for event in events.results.entities %}
+    {
+      "name": "{{ event.cr301_eventname | escape }}",
+      "date": "{{ event.cr301_eventdate | date: 'yyyy-MM-dd' }}",
+      "description": "{{ event.cr301_eventdescription | default: '' | escape }}",
+      "price": {{ event.cr301_eventticketcost | default: 0 }},
+      "category": "{{ event.cr301_category | default: 'General' }}",
+      "time": "{{ event.cr301_eventdate | date: 'hh:mm tt' }}",
+      "venue": "{{ event.cr301_venuelocation | default: 'N/A' }}"
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]`);
+</script>
+
+
+<!--EVENT CARD/ GALLERY FORMATTING-->
+<div>
+ <main class="gallery-page">
+
+  <section class="events-grid">
+
+    {% for event in events.results.entities %}
+    <div
+      class="event-card"
+      data-date="{{ event.cr301_eventdate | date: 'yyyy-MM-dd' }}"
+      onclick="goToEventDate(this)">
+
+      <h3>{{ event.cr301_eventname }}</h3>
+
+      <p><strong>Date:</strong> {{ event.cr301_eventdate | date: "dd-MM-yyyy" }}</p>
+      <p><strong>Time:</strong> {{ event.cr301_eventdate | date: "hh:mm tt" }}</p>
+      <p><strong>Venue:</strong> {{ event.cr301_venuelocation | default: "N/A" }}</p>
+      <p><strong>Category:</strong> {{ event.cr301_category | default: "General" }}</p>
+      <div class="event-description">
+        <strong>Description:</strong> {{ event.cr301_eventdescription }}
+      </div>
+
+      <div class="event-price">
+        ${{ event.cr301_eventticketcost | default: 0 }}
+      </div>
+    </div>
+    {% endfor %}
+
+  </section>
+
+ </main>
+</div>
+
+
+
+<!--Calendar section-->
+<div class="row sectionBlockLayout text-start" style="padding: 8px;">
+  <div class="container">
+    <h1>Event Calendar</h1>
+  </div>
+</div>
+
+<div class="calendar-app">
+  <!-- LEFT SIDE/ CALENDAR -->
+  <div>
+    <div class="calendar-header">
+      <div class="calendar-title" id="calendarTitle">Month YYYY</div>
+      <div class="calendar-nav">
+        <button class="btn" id="prevMonthBtn">◀ Prev</button>
+        <button class="btn" id="nextMonthBtn">Next ▶</button>
+        <button class="btn" id="todayBtn">Today</button>
+      </div>
+    </div>
+
+    <table class="calendar-grid">
+      <thead>
+        <tr>
+          <th>Sun</th><th>Mon</th><th>Tue</th>
+          <th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+        </tr>
+      </thead>
+      <tbody id="calendarBody"></tbody>
+    </table>
+  </div>
+
+  <!-- RIGHT SIDE/ EVENT INFORMATION -->
+  <div>
+    <div class="events-panel-header">
+      <div>
+        <div class="events-title" id="eventsTitle">Events</div>
+        <div class="events-subtitle" id="eventsSubtitle">Select a date</div>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span>Dates with events</span>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <select id="filterCategory">
+        <option value="">All categories</option>
+
+        {% assign categories = events.results.entities | map: "cr301_category" | uniq %}
+
+        {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="filterPrice">
+        <option value="">All prices</option>
+        <option value="free">Free</option>
+        <option value="paid">Paid</option>
+      </select>
+    </div>
+
+    <div class="events-list" id="eventsList"></div>
+  </div>
+</div>
+
+{{ 'Event Highlights.en-US.customcss.css' | webfileurl }}
+{{ 'Event Highlights.en-US.customjs.js' | webfileurl }}
