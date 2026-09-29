@@ -1,0 +1,3 @@
+# Environment-specific pac change-tracking manifests (regenerated on download)
+.portalconfig/*-manifest.yml
+.DS_Store

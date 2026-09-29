@@ -1,0 +1,133 @@
+- adx_displayimageonly: false
+  adx_displayorder: 5
+  adx_displaypagechildlinks: false
+  adx_name: Payment Page
+  adx_openinnewwindow: false
+  adx_pageid: 0974acfc-4067-2e5e-4c7d-ab10ea7f09b9
+  adx_parentweblinkid: 5918ef59-bdbd-9885-e2a6-89c077b8926b
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 39b790d5-41c7-06e4-8703-f501b2d35dd1
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+  statecode: 1
+  statuscode: 2
+- adx_displayimageonly: false
+  adx_displayorder: 2
+  adx_displaypagechildlinks: false
+  adx_name: Calendar-deleted
+  adx_openinnewwindow: false
+  adx_pageid: 3f2c72a4-55cf-9746-7fa1-df5fd749e323
+  adx_parentweblinkid: c39771b7-c997-8fea-06fb-480fc21ca617
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 4e44d899-a00d-6676-c104-1a6f81fb154e
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+  statecode: 1
+  statuscode: 2
+- adx_displayimageonly: false
+  adx_displayorder: 2
+  adx_displaypagechildlinks: false
+  adx_name: Admin Dashboard-deleted
+  adx_openinnewwindow: false
+  adx_pageid: 5e6eac83-aa35-c646-61d5-5ca6e51dbdda
+  adx_parentweblinkid: 5918ef59-bdbd-9885-e2a6-89c077b8926b
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 4ed3a8cb-29df-5e3a-3324-7f8a5f63b9ff
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+  statecode: 1
+  statuscode: 2
+- adx_displayimageonly: false
+  adx_displayorder: 10
+  adx_displaypagechildlinks: false
+  adx_name: Need to do-deleted
+  adx_openinnewwindow: false
+  adx_pageid: 8322035d-cec8-4b09-2ece-b60042edeebb
+  adx_parentweblinkid: 
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 5918ef59-bdbd-9885-e2a6-89c077b8926b
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+  statecode: 1
+  statuscode: 2
+- adx_disablepagevalidation: false
+  adx_displayimageonly: false
+  adx_displayorder: 1
+  adx_displaypagechildlinks: false
+  adx_name: Home
+  adx_openinnewwindow: false
+  adx_pageid: 05dc977a-e372-4ae0-a120-b33d88d8baaf
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 60209196-d466-4f33-8520-205e57e1098a
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+- adx_displayimageonly: false
+  adx_displayorder: 13
+  adx_displaypagechildlinks: false
+  adx_name: Event Submission-deleted
+  adx_openinnewwindow: false
+  adx_pageid: 5b9b0017-508e-5656-a909-6aeca459b8a5
+  adx_parentweblinkid: 
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 6ddf1484-d30d-85f0-ae3b-b01ca254130d
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+  statecode: 1
+  statuscode: 2
+- adx_displayimageonly: false
+  adx_displayorder: 11
+  adx_displaypagechildlinks: false
+  adx_name: Admin Dashboard
+  adx_openinnewwindow: false
+  adx_pageid: eaeaf2a8-3b23-ab14-fc6a-185ee578ec85
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 7e043836-5790-d34d-1872-2ce3998bc5a6
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+- adx_displayimageonly: false
+  adx_displayorder: 9
+  adx_displaypagechildlinks: false
+  adx_name: Contact us
+  adx_openinnewwindow: false
+  adx_pageid: 45627486-572c-ccde-1708-7edaf524834b
+  adx_parentweblinkid: 
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 8b43bf78-2084-a0bb-dff1-a41d16920859
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+- adx_displayimageonly: false
+  adx_displayorder: 3
+  adx_displaypagechildlinks: false
+  adx_name: Community Events-deleted
+  adx_openinnewwindow: false
+  adx_pageid: f5a616f3-7781-10f1-a111-d76a1f58b549
+  adx_parentweblinkid: 
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: aad68a63-b90c-be51-eefe-3816f834a353
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+  statecode: 1
+  statuscode: 2
+- adx_displayimageonly: false
+  adx_displayorder: 5
+  adx_displaypagechildlinks: false
+  adx_name: Event Highlights
+  adx_openinnewwindow: false
+  adx_pageid: b1ececb8-21e0-ffb1-5688-ef0449b916bb
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: c39771b7-c997-8fea-06fb-480fc21ca617
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+- adx_displayimageonly: false
+  adx_displayorder: 4
+  adx_displaypagechildlinks: false
+  adx_name: Account Summary-deleted
+  adx_openinnewwindow: false
+  adx_pageid: e2a68823-2612-0362-770b-8aea5332a174
+  adx_parentweblinkid: 5918ef59-bdbd-9885-e2a6-89c077b8926b
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: ec7a60a7-ae28-c897-6a0b-da4d5804aa76
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+  statecode: 1
+  statuscode: 2

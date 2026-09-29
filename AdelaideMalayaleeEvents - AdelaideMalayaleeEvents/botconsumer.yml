@@ -1,0 +1,6 @@
+- adx_botconsumer_adx_webrole:
+  - 2d2ada8f-583f-4d67-bee9-b235d7c61122
+  adx_botconsumerid: 228d80f9-31b0-4b58-bf77-a93a782f16d3
+  adx_botschemaname: cr301_f96ec9d2-2b6d-42e2-994c-7b05c3ca1bc6
+  adx_configjson: '{"isVisible":true,"botSchemaName":"cr301_f96ec9d2-2b6d-42e2-994c-7b05c3ca1bc6","version":"v2"}'
+  adx_name: AdelaideMalayaleeEvents bot
