@@ -18,10 +18,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
 
     // SHOW / HIDE FIELDS
-    // Keeps the screen matching the dropdown:
-    //   "add-event"     -> show event fields, hide message box
-    //   anything else   -> hide event fields, show message box
-    // Nothing is created or deleted; we only add/remove the CSS class "hidden"
     // (which is display: none in the page CSS).
     function updateFormView() {
 
