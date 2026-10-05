@@ -1,18 +1,35 @@
+// CONTACT US PAGE
+// The user fills in the visible form (#contactForm) in the page HTML.
+// For "Add Event", this script copies the values into a HIDDEN Power Pages
+// basic form (#hiddenDataverseForm) and submits that one, because the basic
+// form is what actually saves a new row to the Dataverse "Events List" table.
+
+// Wait until the page HTML has loaded, otherwise getElementById() below
+// could return null because the elements don't exist yet.
 document.addEventListener('DOMContentLoaded', function () {
 
-    const inquiryType = document.getElementById('inquiryType');
-    const eventFields = document.getElementById('eventFields');
-    const messageGroup = document.getElementById('messageGroup');
-    const messageField = document.getElementById('message');
+    // GRAB ELEMENTS (find them once here, then reuse them below)
+    const inquiryType = document.getElementById('inquiryType');     // "Type" dropdown
+    const eventFields = document.getElementById('eventFields');     // wrapper around the 4 event inputs
+    const messageGroup = document.getElementById('messageGroup');   // wrapper around the message box
+    const messageField = document.getElementById('message');        // the message box itself
 
-    const contactForm = document.getElementById('contactForm');
-    const formStatus = document.getElementById('formStatus');
+    const contactForm = document.getElementById('contactForm');     // the visible form
+    const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
 
+    // SHOW / HIDE FIELDS
+    // Keeps the screen matching the dropdown:
+    //   "add-event"     -> show event fields, hide message box
+    //   anything else   -> hide event fields, show message box
+    // Nothing is created or deleted; we only add/remove the CSS class "hidden"
+    // (which is display: none in the page CSS).
     function updateFormView() {
 
         if (inquiryType.value === 'add-event') {
             eventFields.classList.remove('hidden');
             messageGroup.classList.add('hidden');
+            // A hidden field must not be required, or the browser would block
+            // submit and ask the user to fill in a box they can't see.
             messageField.removeAttribute('required');
         } else {
             eventFields.classList.add('hidden');
@@ -21,59 +38,94 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // Register: run updateFormView LATER, each time the dropdown changes (no brackets = don't run yet).
     inquiryType.addEventListener('change', updateFormView);
+    // Run it NOW, once, so the fields match the dropdown on page load.
     updateFormView();
 
     // SUBMIT
     contactForm.addEventListener('submit', function (event) {
+        // Stop the browser's default submit (which would reload the page)
+        // so this script can handle the submission itself.
         event.preventDefault();
 
+        // Guard clause: if any "required" field is empty (or the email is
+        // invalid), show a message and stop here.
         if (!contactForm.checkValidity()) {
             formStatus.textContent = 'Please complete all required fields.';
             formStatus.style.color = 'red';
             return;
         }
 
+        // Safety net: if anything inside "try" fails, jump to "catch" below
+        // and show an error instead of silently doing nothing.
         try {
 
             if (inquiryType.value === 'add-event') {
 
+                // The <form> that the Liquid {% entityform %} tag generated
+                // inside the hidden div.
                 const hiddenForm = document.querySelector('#hiddenDataverseForm form');
 
                 if (!hiddenForm) {
+                    // Raise our own error on purpose -> goes to "catch".
                     throw new Error("Hidden form not found");
                 }
 
                 // MAP FIELDS (MATCH THESE IDs FROM TABLE TO TEXT BOXES)
+                // Copy each visible input into the hidden form's input.
+                // The "cr301_..." ids are Dataverse column names; Power Pages
+                // uses them as the ids of the hidden form's inputs.
+                //
+                // NOTE: setFieldValue() is not defined anywhere in this
+                // project, so the line below currently throws an error and the
+                // code jumps to "catch".
 
+                // Event Name -> cr301_eventname
                 setFieldValue('cr301_eventname',
                     document.getElementById('eventName').value);
 
+                // Event Date -> cr301_eventdate
+                // If a date was entered, convert it to ISO format
+                // (e.g. 2026-10-05T09:30:00.000Z, in UTC); otherwise send "".
+                // (condition ? valueIfTrue : valueIfFalse is a short if/else)
                 setFieldValue('cr301_eventdate',document.getElementById('eventDate').value
                         ? new Date(document.getElementById('eventDate').value).toISOString()
                         : ""
                 );
 
-                setFieldValue('cr301_eventticketcost', 
+                // Cost -> cr301_eventticketcost
+                setFieldValue('cr301_eventticketcost',
                     document.getElementById('eventCost').value);
 
 
+                // Details -> cr301_eventdescription
+                // (sets the hidden input directly instead of using setFieldValue)
                 document.getElementById('cr301_eventdescription').value =
                     document.getElementById('eventDetails').value;
 
                 // COMFIRMATION OF SUBMISSION TO REAL DATAVERSE FORM
+                // Send the hidden form to the server. This only SENDS it;
+                // the server's answer (saved or rejected) is not checked here,
+                // so the success message below means "sent", not "saved".
                 hiddenForm.submit();
 
                 formStatus.textContent = 'Event submitted successfully!';
                 formStatus.style.color = 'green';
             }
+            // NOTE: there is no "else" - a "Question" inquiry is not saved
+            // or sent anywhere; the form is just cleared below.
 
+            // Clear the visible form, then re-sync the show/hide state
+            // (reset puts the dropdown back to "Choose").
             contactForm.reset();
             updateFormView();
 
         } catch (err) {
-            console.error(err);
-            formStatus.textContent = 'Error - check console';
+            // Only runs if something in "try" failed. Lines after the failing
+            // line (including reset) are skipped, so the user's input is kept.
+            console.error(err);                                // details for the developer (DevTools Console)
+            formStatus.textContent = 'Error - check console';  // simple message for the user
             formStatus.style.color = 'red';
         }
     });
