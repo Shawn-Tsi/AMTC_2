@@ -17,6 +17,27 @@ document.addEventListener('DOMContentLoaded', function () {
     const contactForm = document.getElementById('contactForm');     // the visible form
     const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
 
+
+    // helper function setFieldValue, fill the value in the HTML form to the Hidden form
+    // this function was used in the original code but was never defined
+    function setFieldValue(fieldID, valueIn){
+        // get the field in hidden form
+        const field = document.getElementById(fieldID);
+        
+        // check if the id actually exist
+        if(!field){
+            throw new Error('Relevant field not found: '+ fieldID);
+        }
+
+        field.value = valueIn;
+
+        // announce event 'change' manually in case that code in MS Power Pages needs to listen
+        field.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+
+
+
+
     // SHOW / HIDE FIELDS
     // (which is display: none in the page CSS).
     function updateFormView() {
