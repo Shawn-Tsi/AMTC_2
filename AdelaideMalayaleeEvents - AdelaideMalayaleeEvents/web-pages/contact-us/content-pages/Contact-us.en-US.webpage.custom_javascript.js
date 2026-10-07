@@ -74,7 +74,18 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // branch handling the question form, it involves asyncronous API communication
+        // the result 
+        // therefore outside the try-catch 
+
+        if(inquiryType.value == 'question'){
+            formStatus.textContent = 'Question branch, not saved yet';
+            formStatus.style.color = '';
+            return;
+        }
+
         // Safety net: if anything inside "try" fails, jump to "catch" below
+        // try-catch handles synchronous erros
         // and show an error instead of silently doing nothing.
         try {
 
@@ -92,24 +103,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 // MAP FIELDS (MATCH THESE IDs FROM TABLE TO TEXT BOXES)
                 // Copy each visible input into the hidden form's input.
                 // The "cr301_..." ids are Dataverse column names; Power Pages
-                // uses them as the ids of the hidden form's inputs.
-                //
-                // NOTE: setFieldValue() is not defined anywhere in this
-                // project, so the line below currently throws an error and the
-                // code jumps to "catch".
+                // uses them as the ids of the hidden form's input
+                
+                
 
                 // Event Name -> cr301_eventname
                 setFieldValue('cr301_eventname',
                     document.getElementById('eventName').value);
 
                 // Event Date -> cr301_eventdate
-                // If a date was entered, convert it to ISO format
-                // (e.g. 2026-10-05T09:30:00.000Z, in UTC); otherwise send "".
-                // (condition ? valueIfTrue : valueIfFalse is a short if/else)
-                setFieldValue('cr301_eventdate',document.getElementById('eventDate').value
-                        ? new Date(document.getElementById('eventDate').value).toISOString()
-                        : ""
-                );
+                // If a date was entered, convert it to ISO format 
+                // if no date was entered, send empty string
+                const eventDateInput =  document.getElementById('eventDate').value;
+                let eventDateIso ='';
+                if (eventDateInput) {
+                    eventDateIso = new Date(eventDateInput).toISOString();
+                }
+                setFieldValue('cr301_eventdate', eventDateIso);
+
+                
 
                 // Cost -> cr301_eventticketcost
                 setFieldValue('cr301_eventticketcost',
@@ -117,9 +129,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
                 // Details -> cr301_eventdescription
-                // (sets the hidden input directly instead of using setFieldValue)
-                document.getElementById('cr301_eventdescription').value =
-                    document.getElementById('eventDetails').value;
+                setFieldValue('cr301_eventdescription',
+                    document.getElementById('eventDetails').value);
 
                 // COMFIRMATION OF SUBMISSION TO REAL DATAVERSE FORM
                 // Send the hidden form to the server. This only SENDS it;
@@ -129,14 +140,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 formStatus.textContent = 'Event submitted successfully!';
                 formStatus.style.color = 'green';
+                
+                // Clear the visible form, then re-sync the show/hide state
+                // (reset puts the dropdown back to "Choose").
+                contactForm.reset();
+                updateFormView();
             }
-            // NOTE: there is no "else" - a "Question" inquiry is not saved
-            // or sent anywhere; the form is just cleared below.
+            
+            
 
-            // Clear the visible form, then re-sync the show/hide state
-            // (reset puts the dropdown back to "Choose").
-            contactForm.reset();
-            updateFormView();
+            
+            
 
         } catch (err) {
             // Only runs if something in "try" failed. Lines after the failing
