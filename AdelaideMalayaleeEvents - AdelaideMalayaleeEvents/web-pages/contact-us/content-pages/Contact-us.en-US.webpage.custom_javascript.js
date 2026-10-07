@@ -79,6 +79,17 @@ document.addEventListener('DOMContentLoaded', function () {
         // therefore outside the try-catch 
 
         if(inquiryType.value == 'question'){
+
+            // build the object containing the data
+            const record={
+                cr301_name : document.getElementById('name').value.trim(),
+                cr301_email: document.getElementById('email').value.trim(),
+                cr301_message: messageField.value.trim(),
+                cr301_enquirytype : 'Question'
+            };
+            console.log('Enquiry to send:', record);
+
+
             formStatus.textContent = 'Question branch, not saved yet';
             formStatus.style.color = '';
             return;
