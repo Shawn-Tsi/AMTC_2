@@ -1,11 +1,62 @@
 // CONTACT US PAGE
 // The user fills in the visible form (#contactForm) in the page HTML.
-// For "Add Event", this script copies the values into a HIDDEN Power Pages
-// basic form (#hiddenDataverseForm) and submits that one, because the basic
-// form is what actually saves a new row to the Dataverse "Events List" table.
+
+
+
+// safeAjax helper fetches anti-fogery token that Power Page demands
+// then calls $. ajax, which is from jQuery sending WebAPI requests
+
+function safeAjax(options, onSuccess, onError){
+   // options: an object contains later request settings
+   // $.ajax(options) reads these settings to build the request.
+
+   // onSuccess: a function runs when the save works
+   // onError: when failed
+    
+   // when token arrive, this function runs
+   function sendWithToken(token){
+    
+    // write token into request
+    // options.headers created a new property "headers" in options
+    // {} create an empty object under that field
+    options.headers ={};
+    
+    // in the empty object, create a property "__RequestVerificationToken'
+    // assign with the token fetched
+    options.headers['__RequestVerificationToken'] = token;
+    
+    //build request by the settings 
+    const saveRequest = $.ajax(options);
+    saveRequest.done(onSuccess);
+    saveRequest.fail(onError);
+   }
+
+   // ask the token 
+   const tokenRequest = shell.getTokenDeferred(); 
+   // respond based on the result 
+   tokenRequest.done(sendWithToken);
+   tokenRequest.fail(onError);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Wait until the page HTML has loaded, otherwise getElementById() below
-// could return null because the elements don't exist yet.
+// could return null because the elements don't exist yet. 
 document.addEventListener('DOMContentLoaded', function () {
 
     // GRAB ELEMENTS (find them once here, then reuse them below)
