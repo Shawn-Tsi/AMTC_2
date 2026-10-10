@@ -3,7 +3,7 @@
 
 
 
-// safeAjax helper fetches anti-fogery token that Power Page demands
+// Part 1: safeAjax helper fetches anti-fogery token that Power Page demands
 // then calls $. ajax, which is from jQuery sending WebAPI requests
 
 function safeAjax(options, onSuccess, onError){
@@ -27,8 +27,8 @@ function safeAjax(options, onSuccess, onError){
     
     //build request by the settings 
     const saveRequest = $.ajax(options);
-    saveRequest.done(onSuccess);
-    saveRequest.fail(onError);
+    saveRequest.done(onSuccess);// jQuery function
+    saveRequest.fail(onError);// jQuery function
    }
 
    // ask the token 
@@ -40,21 +40,7 @@ function safeAjax(options, onSuccess, onError){
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Part 2: 
 // Wait until the page HTML has loaded, otherwise getElementById() below
 // could return null because the elements don't exist yet. 
 document.addEventListener('DOMContentLoaded', function () {
@@ -62,29 +48,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // GRAB ELEMENTS (find them once here, then reuse them below)
     const inquiryType = document.getElementById('inquiryType');     // "Type" dropdown
     const eventFields = document.getElementById('eventFields');     // wrapper around the 4 event inputs
+    const eventNameField = document.getElementById('eventName'); 
     const messageGroup = document.getElementById('messageGroup');   // wrapper around the message box
     const messageField = document.getElementById('message');        // the message box itself
 
     const contactForm = document.getElementById('contactForm');     // the visible form
     const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
 
-
-    // helper function setFieldValue, fill the value in the HTML form to the Hidden form
-    // this function was used in the original code but was never defined
-    function setFieldValue(fieldID, valueIn){
-        // get the field in hidden form
-        const field = document.getElementById(fieldID);
-        
-        // check if the id actually exist
-        if(!field){
-            throw new Error('Relevant field not found: '+ fieldID);
-        }
-
-        field.value = valueIn;
-
-        // announce event 'change' manually in case that code in MS Power Pages needs to listen
-        field.dispatchEvent(new Event('change', {bubbles: true}));
-    }
 
 
 
@@ -99,10 +69,12 @@ document.addEventListener('DOMContentLoaded', function () {
             // A hidden field must not be required, or the browser would block
             // submit and ask the user to fill in a box they can't see.
             messageField.removeAttribute('required');
+            eventNameField.setAttribute('required','required');
         } else {
             eventFields.classList.add('hidden');
             messageGroup.classList.remove('hidden');
             messageField.setAttribute('required', 'required');
+            eventNameField.removeAttribute('required');
         }
     }
 
@@ -111,7 +83,38 @@ document.addEventListener('DOMContentLoaded', function () {
     // Run it NOW, once, so the fields match the dropdown on page load.
     updateFormView();
 
-    // SUBMIT
+    // Helper function that save and send through API
+    // to Dataverse table
+    // all branches can call
+    // url_in: /_api/ + entity set name
+    // record: {logical column name: value,}
+    function saveRecord(url_in,record){
+        // when the save was successful
+        function onSaved(){
+            console.log('Saved to ', url_in);
+        }
+
+        // when the save failed
+        function onFailed(xhr){
+            // xhr: object holding status code and responseText from server
+            console.error('Save failed: ', xhr.status, xhr.responseText);
+        }
+
+        // What to send and where to send
+        // settings: the "option" defined in the helper
+        const settings = {
+            type: 'POST',
+            url: url_in,
+            contentType:'application/json',
+            data:JSON.stringify(record)
+        };
+
+        // start the save
+        safeAjax(settings, onSaved,onFailed);
+
+    }
+
+    // ----------------FORM SUBMISSION MANAGEMENT----------------------
     contactForm.addEventListener('submit', function (event) {
         // Stop the browser's default submit (which would reload the page)
         // so this script can handle the submission itself.
@@ -125,11 +128,8 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // branch handling the question form, it involves asyncronous API communication
-        // the result 
-        // therefore outside the try-catch 
-
-        if(inquiryType.value == 'question'){
+        // --------------QUESTION BRANCH----------------------------
+        if(inquiryType.value === 'question'){
 
             // build the object containing the data
             const record={
@@ -140,87 +140,60 @@ document.addEventListener('DOMContentLoaded', function () {
             };
             console.log('Enquiry to send:', record);
 
-
             formStatus.textContent = 'Question branch, not saved yet';
             formStatus.style.color = '';
             return;
         }
 
-        // Safety net: if anything inside "try" fails, jump to "catch" below
-        // try-catch handles synchronous erros
-        // and show an error instead of silently doing nothing.
-        try {
+        // -------------ADD EVENT BRANCH----------------
+        if(inquiryType.value ==='add-event'){
+            
+            // compulsory field
+            const record = {
+                cr301_eventname: eventNameField.value.trim()
+            } 
 
-            if (inquiryType.value === 'add-event') {
+            // optional fields, if being filled, add into record later
+            // with proper forms
+            // read
+            const dateValue = document.getElementById('eventDate').value.trim();
+            const costValue = document.getElementById('eventCost').value.trim();
+            const detailsValue = document.getElementById('eventDetails').value.trim();
 
-                // The <form> that the Liquid {% entityform %} tag generated
-                // inside the hidden div.
-                const hiddenForm = document.querySelector('#hiddenDataverseForm form');
-
-                if (!hiddenForm) {
-                    // Raise our own error on purpose -> goes to "catch".
-                    throw new Error("Hidden form not found");
-                }
-
-                // MAP FIELDS (MATCH THESE IDs FROM TABLE TO TEXT BOXES)
-                // Copy each visible input into the hidden form's input.
-                // The "cr301_..." ids are Dataverse column names; Power Pages
-                // uses them as the ids of the hidden form's input
-                
-                
-
-                // Event Name -> cr301_eventname
-                setFieldValue('cr301_eventname',
-                    document.getElementById('eventName').value);
-
-                // Event Date -> cr301_eventdate
-                // If a date was entered, convert it to ISO format 
-                // if no date was entered, send empty string
-                const eventDateInput =  document.getElementById('eventDate').value;
-                let eventDateIso ='';
-                if (eventDateInput) {
-                    eventDateIso = new Date(eventDateInput).toISOString();
-                }
-                setFieldValue('cr301_eventdate', eventDateIso);
-
-                
-
-                // Cost -> cr301_eventticketcost
-                setFieldValue('cr301_eventticketcost',
-                    document.getElementById('eventCost').value);
-
-
-                // Details -> cr301_eventdescription
-                setFieldValue('cr301_eventdescription',
-                    document.getElementById('eventDetails').value);
-
-                // COMFIRMATION OF SUBMISSION TO REAL DATAVERSE FORM
-                // Send the hidden form to the server. This only SENDS it;
-                // the server's answer (saved or rejected) is not checked here,
-                // so the success message below means "sent", not "saved".
-                hiddenForm.submit();
-
-                formStatus.textContent = 'Event submitted successfully!';
-                formStatus.style.color = 'green';
-                
-                // Clear the visible form, then re-sync the show/hide state
-                // (reset puts the dropdown back to "Choose").
-                contactForm.reset();
-                updateFormView();
+            // convert and add into record if exist
+            if(dateValue){
+                // add second and Z so that web API can accept
+                record.cr301_eventdate = dateValue + ':00Z';
             }
-            
-            
 
-            
-            
+            if(costValue){
+                // convert into number
+                const cost = Number(costValue);
 
-        } catch (err) {
-            // Only runs if something in "try" failed. Lines after the failing
-            // line (including reset) are skipped, so the user's input is kept.
-            console.error(err);                                // details for the developer (DevTools Console)
-            formStatus.textContent = 'Error - check console';  // simple message for the user
-            formStatus.style.color = 'red';
+                // safety check
+                if(Number.isNaN(cost)){
+                    formStatus.textContent = 'Please enter the cost as number.'
+                    formStatus.style.color = 'red';
+                    return;
+                }
+
+                // add into record
+                record.cr301_eventticketcost = cost;
+            }
+
+            if(detailsVaue){
+                record.cr301_eventdescription = detailsVaue;
+            }
+            console.log('Event to send: ', record);
+            // save and send
+            saveRecord('/_api/cr301_eventslists',record);
+
+            formStatus.textContent ='Event branch, not saved yet';
+            formStatus.style.color = '';
+            return;
         }
+
+        
     });
 
 });
