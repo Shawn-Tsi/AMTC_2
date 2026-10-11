@@ -5,7 +5,6 @@
 
 // Part 1: safeAjax helper fetches anti-fogery token that Power Page demands
 // then calls $. ajax, which is from jQuery sending WebAPI requests
-
 function safeAjax(options, onSuccess, onError){
    // options: an object contains later request settings
    // $.ajax(options) reads these settings to build the request.
@@ -88,16 +87,24 @@ document.addEventListener('DOMContentLoaded', function () {
     // all branches can call
     // url_in: /_api/ + entity set name
     // record: {logical column name: value,}
-    function saveRecord(url_in,record){
+    function saveRecord(url_in,record,success_txt){
         // when the save was successful
         function onSaved(){
-            console.log('Saved to ', url_in);
+            formStatus.textContent = success_txt;
+            formStatus.style.color = 'green';
+            // when succeeded, clear(reset) the form text
+            contactForm.reset();
+            updateFormView();
         }
 
         // when the save failed
         function onFailed(xhr){
             // xhr: object holding status code and responseText from server
             console.error('Save failed: ', xhr.status, xhr.responseText);
+            // display to the user
+            formStatus.textContent = 'Sorry, communication failed';
+            // don't clear and reset the form
+            formStatus.style.color = 'red';
         }
 
         // What to send and where to send
@@ -108,6 +115,10 @@ document.addEventListener('DOMContentLoaded', function () {
             contentType:'application/json',
             data:JSON.stringify(record)
         };
+
+        // display sending status
+        formStatus.textContent = 'Sending...';
+        formStatus.style.color='';
 
         // start the save
         safeAjax(settings, onSaved,onFailed);
@@ -139,6 +150,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 cr301_enquirytype : 'Question'
             };
             console.log('Enquiry to send:', record);
+
+            saveRecord('/_api/cr301_enquiries', record);
 
             formStatus.textContent = 'Question branch, not saved yet';
             formStatus.style.color = '';
