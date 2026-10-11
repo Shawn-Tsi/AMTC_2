@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
             };
             console.log('Enquiry to send:', record);
 
-            saveRecord('/_api/cr301_enquiries', record);
+            saveRecord('/_api/cr301_enquiries', record, 'Thank you! Your question has been sent.');
 
             formStatus.textContent = 'Question branch, not saved yet';
             formStatus.style.color = '';
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             console.log('Event to send: ', record);
             // save and send
-            saveRecord('/_api/cr301_eventslists',record);
+            saveRecord('/_api/cr301_eventslists',record, 'Thank you! The event has been submitted');
 
             formStatus.textContent ='Event branch, not saved yet';
             formStatus.style.color = '';
