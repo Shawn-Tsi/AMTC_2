@@ -89,6 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // record: {logical column name: value,}
     function saveRecord(url_in,record,success_txt){
         // when the save was successful
+        // onSuccess() in safeAjax definition
         function onSaved(){
             formStatus.textContent = success_txt;
             formStatus.style.color = 'green';
@@ -98,6 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         // when the save failed
+        // onError() in safeAjax definition
         function onFailed(xhr){
             // xhr: object holding status code and responseText from server
             console.error('Save failed: ', xhr.status, xhr.responseText);
@@ -129,6 +131,8 @@ document.addEventListener('DOMContentLoaded', function () {
     contactForm.addEventListener('submit', function (event) {
         // Stop the browser's default submit (which would reload the page)
         // so this script can handle the submission itself.
+        // "event" : an object created and passed by browser
+        // it contains its type, which element it targets, and methods. 
         event.preventDefault();
 
         // Guard clause: if any "required" field is empty (or the email is
@@ -153,8 +157,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             saveRecord('/_api/cr301_enquiries', record, 'Thank you! Your question has been sent.');
 
-            formStatus.textContent = 'Question branch, not saved yet';
-            formStatus.style.color = '';
             return;
         }
 
@@ -194,15 +196,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 record.cr301_eventticketcost = cost;
             }
 
-            if(detailsVaue){
-                record.cr301_eventdescription = detailsVaue;
+            if(detailsValue){
+                record.cr301_eventdescription = detailsValue;
             }
             console.log('Event to send: ', record);
             // save and send
             saveRecord('/_api/cr301_eventslists',record, 'Thank you! The event has been submitted');
-
-            formStatus.textContent ='Event branch, not saved yet';
-            formStatus.style.color = '';
             return;
         }
 
