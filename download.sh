@@ -35,8 +35,12 @@ fi
 
 # 3. Replace the repo's copy with the new one. Files for pages deleted online
 #    are removed too. .gitignore and .portalconfig are left alone.
-rsync -a --delete --exclude ".gitignore" --exclude ".portalconfig" \
-  "$DOWNLOADED/" "$SITE_DIR/"
+#    (Plain find/cp instead of rsync, which Git Bash on Windows doesn't have.)
+mkdir -p "$SITE_DIR"
+find "$SITE_DIR" -mindepth 1 -maxdepth 1 ! -name ".gitignore" ! -name ".portalconfig" \
+  -exec rm -rf {} +
+find "$DOWNLOADED" -mindepth 1 -maxdepth 1 ! -name ".gitignore" ! -name ".portalconfig" \
+  -exec cp -R {} "$SITE_DIR/" \;
 
 echo
 echo "Done. Changes since the last save to GitHub:"
