@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const eventFields = document.getElementById('eventFields');     // wrapper around the 4 event inputs
     const eventNameField = document.getElementById('eventName'); 
     const messageGroup = document.getElementById('messageGroup');   // wrapper around the message box
-    const messageField = document.getElementById('message');        // the message box itself
+    const messageField = document.getElementById('user_message');        // the message box itself
 
     const contactForm = document.getElementById('contactForm');     // the visible form
     const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
