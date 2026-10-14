@@ -7,6 +7,7 @@
 // then calls $. ajax, which is from jQuery sending WebAPI requests
 function safeAjax(options, onSuccess, onError){
    // options: an object contains later request settings
+   // object settings in saveRecord()
    // $.ajax(options) reads these settings to build the request.
 
    // onSuccess: a function runs when the save works
@@ -14,7 +15,7 @@ function safeAjax(options, onSuccess, onError){
     
    // when token arrive, this function runs
    function sendWithToken(token){
-    
+    try{
     // write token into request
     // options.headers created a new property "headers" in options
     // {} create an empty object under that field
@@ -26,13 +27,19 @@ function safeAjax(options, onSuccess, onError){
     
     //build request by the settings 
     const saveRequest = $.ajax(options);
-    saveRequest.done(onSuccess);// jQuery function
-    saveRequest.fail(onError);// jQuery function
-   }
+    // saved by the server? yes: call onSuccess(), no: display the message
+    saveRequest.done(onSuccess);// .done(): jQuery function, register the function
+    saveRequest.fail(onError);// .fail(): jQuery function
+    }catch(err){// when $.ajax(options) crash
+        console.error('$.ajax() crashed',err);
+        onError(err);
+    }
+   
+}
 
    // ask the token 
    const tokenRequest = shell.getTokenDeferred(); 
-   // respond based on the result 
+   // token returned? yes: create the API with it, no: display error 
    tokenRequest.done(sendWithToken);
    tokenRequest.fail(onError);
 }
@@ -44,7 +51,7 @@ function safeAjax(options, onSuccess, onError){
 // could return null because the elements don't exist yet. 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // GRAB ELEMENTS (find them once here, then reuse them below)
+    // 2-1: GRAB ELEMENTS (find them once here, then reuse them below)
     const inquiryType = document.getElementById('inquiryType');     // "Type" dropdown
     const eventFields = document.getElementById('eventFields');     // wrapper around the 4 event inputs
     const eventNameField = document.getElementById('eventName'); 
@@ -55,9 +62,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
 
 
-
-
-
+    // 2-2----------HELPERs-----------------
+    // helper 1: update form view
     // SHOW / HIDE FIELDS
     // (which is display: none in the page CSS).
     function updateFormView() {
@@ -77,17 +83,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Register: run updateFormView LATER, each time the dropdown changes (no brackets = don't run yet).
-    inquiryType.addEventListener('change', updateFormView);
-    // Run it NOW, once, so the fields match the dropdown on page load.
-    updateFormView();
+    
 
-    // Helper function that save and send through API
-    // to Dataverse table
-    // all branches can call
+    // helper 2 
+    // save and send through API to Dataverse table
     // url_in: /_api/ + entity set name
     // record: {logical column name: value,}
     function saveRecord(url_in,record,success_txt){
+
+        // grab the submission button to disable/enable it
+        const submitBtn = document.getElementById('submit_btn');
+        
         // when the save was successful
         // onSuccess() in safeAjax definition
         function onSaved(){
@@ -96,8 +102,8 @@ document.addEventListener('DOMContentLoaded', function () {
             // when succeeded, clear(reset) the form text
             contactForm.reset();
             updateFormView();
+            submitBtn.disabled = false;
         }
-
         // when the save failed
         // onError() in safeAjax definition
         function onFailed(xhr){
@@ -107,8 +113,8 @@ document.addEventListener('DOMContentLoaded', function () {
             formStatus.textContent = 'Sorry, communication failed';
             // don't clear and reset the form
             formStatus.style.color = 'red';
+            submitBtn.disabled = false;
         }
-
         // What to send and where to send
         // settings: the "option" defined in the helper
         const settings = {
@@ -117,15 +123,29 @@ document.addEventListener('DOMContentLoaded', function () {
             contentType:'application/json',
             data:JSON.stringify(record)
         };
-
         // display sending status
         formStatus.textContent = 'Sending...';
         formStatus.style.color='';
-
+        // before save grey out the submit button
+        submitBtn.disabled = true;
         // start the save
-        safeAjax(settings, onSaved,onFailed);
-
+        // try-catch for asynchronous function, 
+        // at the safeAjax() call runs, before reaching shell.getTokenDeferred()
+        try{
+            safeAjax(settings, onSaved,onFailed);
+        }catch(err){
+            console.error('crashed before sending',err);
+            formStatus.textContent = 'Sorry, something on your side went wrong.';
+            formStatus.style.color()='red';
+            submitBtn.disabled = false;
+        }
     }
+
+    // part 3: the code which does the actual work
+    // Register: run updateFormView LATER, each time the dropdown changes (no brackets = don't run yet).
+    inquiryType.addEventListener('change', updateFormView);
+    // Run it NOW, once, so the fields match the dropdown on page load.
+    updateFormView();
 
     // ----------------FORM SUBMISSION MANAGEMENT----------------------
     contactForm.addEventListener('submit', function (event) {
