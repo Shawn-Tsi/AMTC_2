@@ -129,14 +129,14 @@ document.addEventListener('DOMContentLoaded', function () {
         // before save grey out the submit button
         submitBtn.disabled = true;
         // start the save
-        // try-catch for asynchronous function, 
+        // try-catch 
         // at the safeAjax() call runs, before reaching shell.getTokenDeferred()
         try{
             safeAjax(settings, onSaved,onFailed);
         }catch(err){
             console.error('crashed before sending',err);
             formStatus.textContent = 'Sorry, something on your side went wrong.';
-            formStatus.style.color()='red';
+            formStatus.style.color='red';
             submitBtn.disabled = false;
         }
     }
