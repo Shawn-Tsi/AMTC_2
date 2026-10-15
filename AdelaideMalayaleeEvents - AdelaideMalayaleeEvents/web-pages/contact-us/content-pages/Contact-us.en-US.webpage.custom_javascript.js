@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // security check, if any of the elements returns null
     if(!inquiryType || !eventFields || !eventNameField || !messageGroup || !messageField || !contactForm || !formStatus || !submitBtn){
         // notify developer on the console
-        console.log('contact us page: wrong id(s)');
+        console.error('contact us page: wrong id(s)');
         return;
     }
 
