@@ -3,7 +3,8 @@
 
 
 
-// Part 1: safeAjax helper fetches anti-fogery token that Power Page demands
+// Part 1: HELPER that does not depend on page element
+// safeAjax helper fetches anti-fogery token that Power Page demands
 // then calls $. ajax, which is from jQuery sending WebAPI requests
 function safeAjax(options, onSuccess, onError){
    // options: an object contains later request settings
@@ -15,7 +16,7 @@ function safeAjax(options, onSuccess, onError){
     
    // when token arrive, this function runs
    function sendWithToken(token){
-    try{
+    try{// try-catch: .$ failed to load
     // write token into request
     // options.headers created a new property "headers" in options
     // {} create an empty object under that field
@@ -28,10 +29,10 @@ function safeAjax(options, onSuccess, onError){
     //build request by the settings 
     const saveRequest = $.ajax(options);
     // saved by the server? yes: call onSuccess(), no: display the message
-    saveRequest.done(onSuccess);// .done(): jQuery function, register the function
-    saveRequest.fail(onError);// .fail(): jQuery function
+    saveRequest.done(onSuccess);// 
+    saveRequest.fail(onError);//
     }catch(err){// when $.ajax(options) crash
-        console.error('$.ajax() crashed',err);
+        console.error('$.ajax() failed to load',err);
         onError(err);
     }
    
@@ -40,13 +41,13 @@ function safeAjax(options, onSuccess, onError){
    // ask the token 
    const tokenRequest = shell.getTokenDeferred(); 
    // token returned? yes: create the API with it, no: display error 
-   tokenRequest.done(sendWithToken);
+   tokenRequest.done(sendWithToken);//.done(): jQuery function, register the function
    tokenRequest.fail(onError);
 }
 
 
 
-// Part 2: 
+// Part 2: after the page has loaded
 // Wait until the page HTML has loaded, otherwise getElementById() below
 // could return null because the elements don't exist yet. 
 document.addEventListener('DOMContentLoaded', function () {
@@ -60,7 +61,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const contactForm = document.getElementById('contactForm');     // the visible form
     const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
-
+    const submitBtn = document.getElementById('submit_btn'); // grab the submission button to disable/enable it
+    // security check, if any of the elements returns null
+    if(!inquiryType || !eventFields || !eventNameField || !messageGroup || !messageField || !contactForm || !formStatus || !submitBtn){
+        // notify developer on the console
+        console.log('contact us page: wrong id(s)');
+        return;
+    }
 
     // 2-2----------HELPERs-----------------
     // helper 1: update form view
@@ -91,8 +98,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // record: {logical column name: value,}
     function saveRecord(url_in,record,success_txt){
 
-        // grab the submission button to disable/enable it
-        const submitBtn = document.getElementById('submit_btn');
+       
+        
         
         // when the save was successful
         // onSuccess() in safeAjax definition
@@ -123,25 +130,25 @@ document.addEventListener('DOMContentLoaded', function () {
             contentType:'application/json',
             data:JSON.stringify(record)
         };
+
+
         // display sending status
         formStatus.textContent = 'Sending...';
         formStatus.style.color='';
         // before save grey out the submit button
         submitBtn.disabled = true;
-        // start the save
-        // try-catch 
-        // at the safeAjax() call runs, before reaching shell.getTokenDeferred()
         try{
             safeAjax(settings, onSaved,onFailed);
         }catch(err){
-            console.error('crashed before sending',err);
-            formStatus.textContent = 'Sorry, something on your side went wrong.';
-            formStatus.style.color='red';
+            // in case that safeAjax() crashes(.done .fail() failed to load)
+            // the sending status can be cancelled
+            formStatus.textContent = 'Sorry, your message cannot be sent';
             submitBtn.disabled = false;
         }
+
     }
 
-    // part 3: the code which does the actual work
+    // 2-3: the code which does the actual work
     // Register: run updateFormView LATER, each time the dropdown changes (no brackets = don't run yet).
     inquiryType.addEventListener('change', updateFormView);
     // Run it NOW, once, so the fields match the dropdown on page load.
