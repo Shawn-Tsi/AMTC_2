@@ -7,8 +7,6 @@
 # Before first use:                      pac auth create
 set -euo pipefail
 
-exec > "./upload_log.txt" 2>&1
-
 # Which website to upload, and to which Power Pages environment.
 ENVIRONMENT="https://amtcdevenv.crm6.dynamics.com/"
 WEBSITE_ID="fc41e9b7-ced0-41ac-8360-72353b33b01d"
@@ -33,7 +31,7 @@ if [ "$BRANCH" != "main" ]; then
   stop "You are on '$BRANCH'. Switch first:  git checkout main"
 fi
 
-# 2. No unsaved or uncommitted changes, so the live site matches GitHub.
+2. No unsaved or uncommitted changes, so the live site matches GitHub.
 if [ -n "$(git -C "$REPO_DIR" status --porcelain)" ]; then
   git -C "$REPO_DIR" status --short
   stop "You have changes that aren't committed (listed above)."
@@ -66,7 +64,7 @@ fi
 #    exactly instead of relying on pac's change-tracking file, which can be
 #    out of date.
 echo "Uploading the website to Power Pages..."
-if ! pac pages upload --environment "$ENVIRONMENT" --path "$SITE_DIR" --forceUploadAll \
+if ! pac pages upload --environment "$ENVIRONMENT" --path "$SITE_DIR" --forceUploadAll -mv Enhanced \
   2>&1 | { grep -v "bt-uploader" || true; }; then
   echo "Upload failed - check the messages above. The live site may be partly updated." >&2
   exit 1
