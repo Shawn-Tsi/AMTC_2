@@ -3,10 +3,12 @@
 
 
 
-// Part 1: safeAjax helper fetches anti-fogery token that Power Page demands
+// Part 1: HELPER that does not depend on page element
+// safeAjax helper fetches anti-fogery token that Power Page demands
 // then calls $. ajax, which is from jQuery sending WebAPI requests
 function safeAjax(options, onSuccess, onError){
    // options: an object contains later request settings
+   // object settings in saveRecord()
    // $.ajax(options) reads these settings to build the request.
 
    // onSuccess: a function runs when the save works
@@ -14,7 +16,7 @@ function safeAjax(options, onSuccess, onError){
     
    // when token arrive, this function runs
    function sendWithToken(token){
-    
+    try{// try-catch: .$ failed to load
     // write token into request
     // options.headers created a new property "headers" in options
     // {} create an empty object under that field
@@ -26,38 +28,49 @@ function safeAjax(options, onSuccess, onError){
     
     //build request by the settings 
     const saveRequest = $.ajax(options);
-    saveRequest.done(onSuccess);// jQuery function
-    saveRequest.fail(onError);// jQuery function
-   }
+    // saved by the server? yes: call onSuccess(), no: display the message
+    saveRequest.done(onSuccess);// 
+    saveRequest.fail(onError);//
+    }catch(err){// when $.ajax(options) crash
+        console.error('$.ajax() failed to load',err);
+        onError(err);
+    }
+   
+}
 
    // ask the token 
    const tokenRequest = shell.getTokenDeferred(); 
-   // respond based on the result 
-   tokenRequest.done(sendWithToken);
+   // token returned? yes: create the API with it, no: display error 
+   tokenRequest.done(sendWithToken);//.done(): jQuery function, register the function
    tokenRequest.fail(onError);
 }
 
 
 
-// Part 2: 
+// Part 2: after the page has loaded
 // Wait until the page HTML has loaded, otherwise getElementById() below
 // could return null because the elements don't exist yet. 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // GRAB ELEMENTS (find them once here, then reuse them below)
+    // 2-1: GRAB ELEMENTS (find them once here, then reuse them below)
     const inquiryType = document.getElementById('inquiryType');     // "Type" dropdown
     const eventFields = document.getElementById('eventFields');     // wrapper around the 4 event inputs
     const eventNameField = document.getElementById('eventName'); 
     const messageGroup = document.getElementById('messageGroup');   // wrapper around the message box
-    const messageField = document.getElementById('message');        // the message box itself
+    const messageField = document.getElementById('user_message');        // the message box itself
 
     const contactForm = document.getElementById('contactForm');     // the visible form
     const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
+    const submitBtn = document.getElementById('submit_btn'); // grab the submission button to disable/enable it
+    // security check, if any of the elements returns null
+    if(!inquiryType || !eventFields || !eventNameField || !messageGroup || !messageField || !contactForm || !formStatus || !submitBtn){
+        // notify developer on the console
+        console.error('contact us page: wrong id(s)');
+        return;
+    }
 
-
-
-
-
+    // 2-2----------HELPERs-----------------
+    // helper 1: update form view
     // SHOW / HIDE FIELDS
     // (which is display: none in the page CSS).
     function updateFormView() {
@@ -77,17 +90,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Register: run updateFormView LATER, each time the dropdown changes (no brackets = don't run yet).
-    inquiryType.addEventListener('change', updateFormView);
-    // Run it NOW, once, so the fields match the dropdown on page load.
-    updateFormView();
+    
 
-    // Helper function that save and send through API
-    // to Dataverse table
-    // all branches can call
+    // helper 2 
+    // save and send through API to Dataverse table
     // url_in: /_api/ + entity set name
     // record: {logical column name: value,}
     function saveRecord(url_in,record,success_txt){
+
+       
+        
+        
         // when the save was successful
         // onSuccess() in safeAjax definition
         function onSaved(){
@@ -96,8 +109,8 @@ document.addEventListener('DOMContentLoaded', function () {
             // when succeeded, clear(reset) the form text
             contactForm.reset();
             updateFormView();
+            submitBtn.disabled = false;
         }
-
         // when the save failed
         // onError() in safeAjax definition
         function onFailed(xhr){
@@ -107,8 +120,8 @@ document.addEventListener('DOMContentLoaded', function () {
             formStatus.textContent = 'Sorry, communication failed';
             // don't clear and reset the form
             formStatus.style.color = 'red';
+            submitBtn.disabled = false;
         }
-
         // What to send and where to send
         // settings: the "option" defined in the helper
         const settings = {
@@ -118,14 +131,28 @@ document.addEventListener('DOMContentLoaded', function () {
             data:JSON.stringify(record)
         };
 
+
         // display sending status
         formStatus.textContent = 'Sending...';
         formStatus.style.color='';
-
-        // start the save
-        safeAjax(settings, onSaved,onFailed);
+        // before save grey out the submit button
+        submitBtn.disabled = true;
+        try{
+            safeAjax(settings, onSaved,onFailed);
+        }catch(err){
+            // in case that safeAjax() crashes(.done .fail() failed to load)
+            // the sending status can be cancelled
+            formStatus.textContent = 'Sorry, your message cannot be sent';
+            submitBtn.disabled = false;
+        }
 
     }
+
+    // 2-3: the code which does the actual work
+    // Register: run updateFormView LATER, each time the dropdown changes (no brackets = don't run yet).
+    inquiryType.addEventListener('change', updateFormView);
+    // Run it NOW, once, so the fields match the dropdown on page load.
+    updateFormView();
 
     // ----------------FORM SUBMISSION MANAGEMENT----------------------
     contactForm.addEventListener('submit', function (event) {

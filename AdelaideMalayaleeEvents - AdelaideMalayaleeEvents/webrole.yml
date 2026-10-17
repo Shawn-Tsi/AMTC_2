@@ -4,7 +4,7 @@
   adx_name: Customer
   adx_webroleid: 0e257eac-cf51-f111-bec7-6045bd4017cc
 - adx_anonymoususersrole: false
-  adx_authenticatedusersrole: true
+  adx_authenticatedusersrole: false
   adx_name: Administrators
   adx_webroleid: 2d2ada8f-583f-4d67-bee9-b235d7c61122
 - adx_anonymoususersrole: false
