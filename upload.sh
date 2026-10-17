@@ -7,6 +7,8 @@
 # Before first use:                      pac auth create
 set -euo pipefail
 
+exec > "./upload_log.txt" 2>&1
+
 # Which website to upload, and to which Power Pages environment.
 ENVIRONMENT="https://amtcdevenv.crm6.dynamics.com/"
 WEBSITE_ID="fc41e9b7-ced0-41ac-8360-72353b33b01d"
