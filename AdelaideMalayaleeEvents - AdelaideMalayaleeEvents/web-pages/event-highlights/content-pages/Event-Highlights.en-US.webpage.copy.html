@@ -8,21 +8,34 @@
       </p>
     </header>
 
-<!--LIQUID CODE FOR FETCHXML-->
-{% fetchxml events %}
-<fetch top="10">
+<!--=========Data For Calendar=====================-->
+<!----------On the Server, FetchXML-->
+{% comment %}
+  Query: all ACTIVE events (statecode 0 = Active), oldest date first.
+  Then, stores the result as JSON variable "calendarEvents" and used by the script below.
+{% endcomment %}
+
+{% fetchxml calendarEvents %}
+<fetch>
   <entity name="cr301_eventslist">
-    <all-attributes />
+    <attribute name="cr301_eventname"></attribute>
+    <attribute name="cr301_eventdate"></attribute>
+    <attribute name="cr301_eventdescription"></attribute>
+    <attribute name="cr301_category"></attribute>
+    <attribute name="cr301_eventticketcost"></attribute>
+    <attribute name="cr301_venuelocation"></attribute>
+    <order attribute="cr301_eventdate"></order>
+    <filter type="and">
+      <condition attribute="statecode" operator="eq" value="0"></condition>
+    </filter>
   </entity>
 </fetch>
 {% endfetchxml %}
-
-<p>Records found: {{ events.results.entities.size }}</p>
-
-<!--DATA FROM DATAVERSE INTO A STRUCTURED FORMAT-->
+<!---------End of FetchXML on the Server------------->
+<!--In the browser, JSON.parse() transform JSON into JS array for objects-->
 <script>
   window.eventsData = JSON.parse(`[
-    {% for event in events.results.entities %}
+    {% for event in calendarEvents.results.entities %}
     {
       "name": "{{ event.cr301_eventname | escape }}",
       "date": "{{ event.cr301_eventdate | date: 'yyyy-MM-dd' }}",
@@ -35,40 +48,52 @@
     {% endfor %}
   ]`);
 </script>
+<!------------End of Browser Behaviour for Calendar Data processing------------->
+<!--===========End of Data Fetching From Dataverse for Calendar block================-->
 
-
-<!--EVENT CARD/ GALLERY FORMATTING-->
+<!--===================Event Gallary=============================== -->
+<!------------Filter Form, select and order the events to be displayed-->
+// selector to filter the events
+<form id="galleryFilters" class="filter-form">
+  // select by price
+  <label for="f_price">Price</label>
+  <select id="f_price">
+    <option value="">All prices</option>
+    <option value="free">Free</option>
+    <option value="paid">Paid</option>
+  </select>
+  // select by time period
+  <lable for="f_from">From</lable>
+  <input type="date" id="f_from">
+  <lable for="f_to">To</lable>
+  <input type="date" id="f_to">
+  // order of display
+  <lable for="f_sort">Sort by</lable>
+  <select id="f_sort">
+    // order by date
+    <option value="date-desc">Date(newest first)</option>
+    <option value="date">Date(oldest first)</option>
+    // order by the initial letter
+    <option value="title">Title(A-Z)</option>
+  </select>
+  <button type="submit" class="btn btn-primary" id="applyFiltersBtn">Apply</button>
+  <button type="button" class="btn" id="clearFilterBtn">Clear</button>
+</form>
+<!--End of the filter form-->
+<!---Galary Grids area======-->
 <div>
  <main class="gallery-page">
-
-  <section class="events-grid">
-
-    {% for event in events.results.entities %}
-    <div
-      class="event-card"
-      data-date="{{ event.cr301_eventdate | date: 'yyyy-MM-dd' }}"
-      onclick="goToEventDate(this)">
-
-      <h3>{{ event.cr301_eventname }}</h3>
-
-      <p><strong>Date:</strong> {{ event.cr301_eventdate | date: "dd-MM-yyyy" }}</p>
-      <p><strong>Time:</strong> {{ event.cr301_eventdate | date: "hh:mm tt" }}</p>
-      <p><strong>Venue:</strong> {{ event.cr301_venuelocation | default: "N/A" }}</p>
-      <p><strong>Category:</strong> {{ event.cr301_category | default: "General" }}</p>
-      <div class="event-description">
-        <strong>Description:</strong> {{ event.cr301_eventdescription }}
-      </div>
-
-      <div class="event-price">
-        ${{ event.cr301_eventticketcost | default: 0 }}
-      </div>
-    </div>
-    {% endfor %}
-
-  </section>
-
+  <p id="galleryStatus" class="no-results" aria-live="polite">Loading events.....</p>
+  <section class="events-grid" id="galleryGrid"></section>
+  <nav class="paper" aria-label="Event Pages">
+    <button type="button" class="btn" id="prevPageBtn" disabled>Previous</button>
+    <span id="galleryInfo"></span>
+    <button type="button" class="btn" id="nextPageBtn" disabled>Next</button>
+  </nav>
  </main>
 </div>
+<!--End of galary grid area-->
+<!--======End of Event Gallery======================-->
 
 
 
