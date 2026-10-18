@@ -1,4 +1,14 @@
 - adx_displayimageonly: false
+  adx_displayorder: 16
+  adx_displaypagechildlinks: false
+  adx_name: Embed Google Map
+  adx_openinnewwindow: false
+  adx_pageid: 5d7cfbd7-0750-1369-214d-168354bccba1
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 2a25bc3c-f02a-bdd1-8ef8-a6808e823658
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+- adx_displayimageonly: false
   adx_displayorder: 5
   adx_displaypagechildlinks: false
   adx_name: Payment Page
