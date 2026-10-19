@@ -54,6 +54,25 @@
       <p><strong>Date:</strong> {{ event.cr301_eventdate | date: "dd-MM-yyyy" }}</p>
       <p><strong>Time:</strong> {{ event.cr301_eventdate | date: "hh:mm tt" }}</p>
       <p><strong>Venue:</strong> {{ event.cr301_venuelocation | default: "N/A" }}</p>
+      
+      <iframe
+        title="Event location map"
+        src="https://maps.google.com/maps?q={{ event.cr301_venuelocation | default: 'N/A' | url_encode }}&amp;output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+        style="
+          display: block;
+          width: 100%;
+          height: 260px;
+          border: 1px solid #e5e7eb;
+          border-radius: 16px;
+          margin-top: 14px;
+          background: #f3f4f6;
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        ">
+      </iframe>
+
       <p><strong>Category:</strong> {{ event.cr301_category | default: "General" }}</p>
       <div class="event-description">
         <strong>Description:</strong> {{ event.cr301_eventdescription }}
