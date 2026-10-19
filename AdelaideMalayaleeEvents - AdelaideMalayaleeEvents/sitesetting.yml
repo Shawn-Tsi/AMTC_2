@@ -97,7 +97,7 @@
 - adx_name: Authentication/Registration/InvitationEnabled
   adx_sitesettingid: 7912f6f3-c1a9-49ec-b8ee-6fa9347c3962
   adx_source: 0
-  adx_value: False
+  adx_value: True
 - adx_name: Authentication/Registration/LoginButtonAuthenticationType
   adx_sitesettingid: 7984bd38-d273-4a80-bf85-0667b258f68e
 - adx_name: Search/IndexQueryName

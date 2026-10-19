@@ -10,15 +10,14 @@
 - adx_name: Restrict Read on Admin Dashboard
   adx_right: 2
   adx_scope: 1
-  adx_webpageaccesscontrolrule_webrole: []
+  adx_webpageaccesscontrolrule_webrole:
+  - 2d2ada8f-583f-4d67-bee9-b235d7c61122
+  - f566f785-cf51-f111-bec7-6045bd4017cc
   adx_webpageaccesscontrolruleid: ba5a3138-9773-16e9-00f0-94e472f9465b
   adx_webpageid: eaeaf2a8-3b23-ab14-fc6a-185ee578ec85
-  statecode: 1
-  statuscode: 2
 - adx_name: Restrict Read on Home
   adx_right: 2
   adx_scope: 1
-  adx_webpageaccesscontrolrule_webrole: []
   adx_webpageaccesscontrolruleid: cb9a3a7e-5a2c-ad07-f7ad-0cc4f2377d3e
   adx_webpageid: 05dc977a-e372-4ae0-a120-b33d88d8baaf
   statecode: 1

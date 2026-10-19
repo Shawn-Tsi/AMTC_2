@@ -227,6 +227,104 @@ function renderEvents() {
   });
 }
 
+
+// ===== EXPORT EVENTS =====
+function initExportEvents() {
+  const exportButton = document.getElementById("exportEventsBtn");
+
+  if (!exportButton) return;
+
+  exportButton.addEventListener("click", function () {
+    
+  const allEvents = window.eventsData || [];
+
+  // Read the month currently displayed by the calendar
+  const calendarTitle = document
+    .getElementById("calendarTitle")
+    ?.textContent.trim();
+
+  const match = calendarTitle?.match(/^([A-Za-z]+)\s+(\d{4})$/);
+
+  if (!match) {
+    alert("Unable to determine the current calendar month.");
+    return;
+  }
+
+  const displayedMonth = new Date(`${match[1]} 1, ${match[2]}`);
+
+  if (Number.isNaN(displayedMonth.getTime())) {
+    alert("Invalid calendar month.");
+    return;
+  }
+
+  const year = displayedMonth.getFullYear();
+  const month = String(displayedMonth.getMonth() + 1).padStart(2, "0");
+  const monthPrefix = `${year}-${month}`;
+
+  const events = allEvents.filter(event =>
+    typeof event.date === "string" &&
+    event.date.startsWith(monthPrefix)
+  );
+
+
+    if (!events.length) {
+      alert("No events available to export.");
+      return;
+    }
+
+    // Columns to export
+    const columns = [
+      { key: "name", label: "Event Name" },
+      { key: "date", label: "Date" },
+      { key: "time", label: "Time" },
+      { key: "description", label: "Description" },
+      { key: "price", label: "Price" },
+      { key: "category", label: "Category" },
+      { key: "venue", label: "Venue" }
+    ];
+
+    // Escape values for CSV
+    function escapeCSV(value) {
+      let text = value == null ? "" : String(value);
+
+      // Prevent Excel from interpreting user-controlled text as a formula
+      if (/^[\t\r ]*[=+\-@]/.test(text)) {
+        text = "'" + text;
+      }
+
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    const header = columns
+      .map(column => escapeCSV(column.label))
+      .join(",");
+
+    const rows = events.map(event =>
+      columns
+        .map(column => escapeCSV(event[column.key]))
+        .join(",")
+    );
+
+    // BOM helps Excel recognize UTF-8 characters
+    const csvContent = "\uFEFF" + [header, ...rows].join("\r\n");
+
+    const blob = new Blob([csvContent], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "event-list.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  });
+}
+
 // ===== FILTER DROPDOWNS =====
 // Changing either dropdown redraws the list straight away
 document.getElementById("filterCategory").onchange = renderEvents;
@@ -240,6 +338,12 @@ document.getElementById("filterPrice").onchange = renderEvents;
 
   renderCalendar();
   renderEvents();
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initExportEvents);
+  } else {
+    initExportEvents();
+  }
 })();
 
 // =========================================
