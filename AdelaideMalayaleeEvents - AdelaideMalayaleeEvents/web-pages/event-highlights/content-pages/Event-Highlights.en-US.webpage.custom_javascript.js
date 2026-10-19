@@ -1,14 +1,26 @@
+// =====================================================
+// EVENT CALENDAR
+// Draws a month calendar, marks dates that have events, and lists the
+// events for the selected date on the right.
+// =====================================================
+
+// All events, oldest first. Events without a usable date are dropped,
+// because they cannot be placed on the calendar.
 var events = (window.eventsData || [])
   .filter(e => e.date && e.date !== "Invalid date")
   .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-// ===== UTILS =====
+// ===== HELPERS =====
+
+// Adds a leading zero: pad(5) -> "05"
 function pad(n) { return n.toString().padStart(2, "0"); }
 
+// Turns a Date into "yyyy-MM-dd" text (not used at the moment)
 function dateKey(d) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 }
 
+// Returns the events that fall on the same day as d (time is ignored)
 function getEventsForDate(d) {
   return events.filter(e => {
     return new Date(e.date).toDateString() === d.toDateString();
@@ -16,26 +28,32 @@ function getEventsForDate(d) {
 }
 
 // ===== STATE =====
+// current:      which month the calendar is showing
+// selectedDate: which day is highlighted and listed on the right
 let current = new Date();
 let selectedDate = new Date();
 
-// ELEMENTS
-const calendarTitleEl = document.getElementById("calendarTitle");
-const calendarBodyEl = document.getElementById("calendarBody");
-const eventsTitleEl = document.getElementById("eventsTitle");
-const eventsListEl = document.getElementById("eventsList");
+// ===== PAGE ELEMENTS =====
+const calendarTitleEl = document.getElementById("calendarTitle"); // "October 2026"
+const calendarBodyEl = document.getElementById("calendarBody");   // <tbody> of day cells
+const eventsTitleEl = document.getElementById("eventsTitle");     // "Events on ..."
+const eventsListEl = document.getElementById("eventsList");       // event details list
 
-// ===== NAV BUTTONS =====
+// ===== MONTH BUTTONS =====
+
+// Previous month
 document.getElementById("prevMonthBtn").onclick = () => {
   current.setMonth(current.getMonth() - 1);
   renderCalendar();
 };
 
+// Next month
 document.getElementById("nextMonthBtn").onclick = () => {
   current.setMonth(current.getMonth() + 1);
   renderCalendar();
 };
 
+// Today: select today's date and jump back to this month
 document.getElementById("todayBtn").onclick = () => {
   selectedDate = new Date();
   current = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
@@ -43,7 +61,10 @@ document.getElementById("todayBtn").onclick = () => {
   renderEvents();
 };
 
-// CLICK EVENT CARD → JUMP TO CALENDAR
+// ===== GALLERY CARD CLICK =====
+// Called by onclick="goToEventDate(this)" on each event card in the HTML.
+// Reads the card's data-date, shows that month, selects that day,
+// then scrolls down to the calendar.
 function goToEventDate(el) {
   const dateStr = el.getAttribute("data-date");
   if (!dateStr) return;
@@ -56,18 +77,20 @@ function goToEventDate(el) {
   renderCalendar();
   renderEvents();
 
-  // Smooth scroll
   document.querySelector(".calendar-app").scrollIntoView({
     behavior: "smooth"
   });
 }
 
-// ===== RENDER CALENDAR =====
+// ===== DRAW THE CALENDAR =====
+// Rebuilds the whole month grid each time it is called.
 function renderCalendar() {
   const year = current.getFullYear();
-  const month = current.getMonth();
+  const month = current.getMonth(); // 0 = January
 
+  // Weekday of the 1st (0 = Sunday, matching the Sun-first table header)
   const firstDay = new Date(year, month, 1).getDay();
+  // Day 0 of next month = last day of this month, e.g. 31
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   calendarTitleEl.textContent =
@@ -76,10 +99,12 @@ function renderCalendar() {
       year: "numeric"
     });
 
+  // Clear the old month before drawing the new one
   calendarBodyEl.innerHTML = "";
 
-  let date = 1;
+  let date = 1; // next day number to write
 
+  // Up to 6 weeks (rows) x 7 days (columns)
   for (let i = 0; i < 6; i++) {
     let row = document.createElement("tr");
 
@@ -87,8 +112,10 @@ function renderCalendar() {
       let cell = document.createElement("td");
 
       if (i === 0 && j < firstDay) {
+        // Empty cells before the 1st of the month
         cell.innerHTML = "";
       } else if (date > daysInMonth) {
+        // Month finished: stop filling this row
         break;
       } else {
         let currentDate = new Date(year, month, date);
@@ -96,6 +123,8 @@ function renderCalendar() {
 
         let html = `<div><strong>${date}</strong></div>`;
 
+        // Day has events: list their names as green labels
+        // and give the cell a light green background
         if (dayEvents.length > 0) {
           html += `<div style="font-size:10px;margin-top:5px;">`;
 
@@ -120,12 +149,15 @@ function renderCalendar() {
           cell.style.background = "#e8f5e9";
         }
 
+        // Dark green border on the selected day
         if (selectedDate.toDateString() === currentDate.toDateString()) {
           cell.style.border = "2px solid #2e7d32";
         }
 
         cell.innerHTML = html;
 
+        // Clicking a day selects it. currentDate is declared with let
+        // inside the loop, so each cell remembers its own date.
         cell.onclick = () => {
           selectedDate = currentDate;
           renderEvents();
@@ -142,13 +174,18 @@ function renderCalendar() {
   }
 }
 
-// ===== RENDER EVENTS =====
+// ===== LIST EVENTS FOR THE SELECTED DAY =====
+// Shows the selected day's events on the right, after applying
+// the category and price dropdowns.
 function renderEvents() {
   const list = getEventsForDate(selectedDate);
 
+  // "" means "All" for both dropdowns
   const categoryFilter = document.getElementById("filterCategory").value;
   const priceFilter = document.getElementById("filterPrice").value;
 
+  // Keep an event only if it passes both dropdowns.
+  // != and == (not !==) so a price of "0" text also counts as free.
   const filtered = list.filter(e => {
     if (categoryFilter && e.category !== categoryFilter) return false;
     if (priceFilter === "free" && e.price != 0) return false;
@@ -159,6 +196,7 @@ function renderEvents() {
   eventsTitleEl.textContent =
     "Events on " + selectedDate.toDateString();
 
+  // Clear the previous list
   eventsListEl.innerHTML = "";
 
   if (filtered.length === 0) {
@@ -166,9 +204,11 @@ function renderEvents() {
     return;
   }
 
+  // One box per event
   filtered.forEach(e => {
     const div = document.createElement("div");
 
+    // The Buy button is a placeholder: it only shows an alert for now
     div.innerHTML = `
       <h4>${e.name}</h4>
       <p><strong>Date:</strong> ${new Date(e.date).toLocaleDateString()}</p>
@@ -187,11 +227,13 @@ function renderEvents() {
   });
 }
 
-// FILTERS
+// ===== FILTER DROPDOWNS =====
+// Changing either dropdown redraws the list straight away
 document.getElementById("filterCategory").onchange = renderEvents;
 document.getElementById("filterPrice").onchange = renderEvents;
 
-// INIT
+// ===== START =====
+// Runs once when the page loads: show this month with today selected
 (function () {
   current = new Date();
   selectedDate = new Date();
@@ -199,3 +241,61 @@ document.getElementById("filterPrice").onchange = renderEvents;
   renderCalendar();
   renderEvents();
 })();
+
+// =========================================
+// Part 2: Gallery
+//=====================================
+
+// safeAjax Helper from contact-us JS
+function safeAjax(options, onSuccess, onError){
+   // options: an object contains later request settings
+   // object settings in saveRecord()
+   // $.ajax(options) reads these settings to build the request.
+
+   // onSuccess: a function runs when the save works
+   // onError: when failed
+    
+   // when token arrive, this function runs
+   function sendWithToken(token){
+    try{// try-catch: .$ failed to load
+    // write token into request
+    // options.headers created a new property "headers" in options
+    // {} create an empty object under that field
+    options.headers ={};
+    
+    // in the empty object, create a property "__RequestVerificationToken'
+    // assign with the token fetched
+    options.headers['__RequestVerificationToken'] = token;
+    
+    //build request by the settings 
+    const saveRequest = $.ajax(options);
+    // saved by the server? yes: call onSuccess(), no: display the message
+    saveRequest.done(onSuccess);// 
+    saveRequest.fail(onError);//
+    }catch(err){// when $.ajax(options) crash
+        console.error('$.ajax() failed to load',err);
+        onError(err);
+    }
+   
+}
+
+   // ask the token 
+   const tokenRequest = shell.getTokenDeferred(); 
+   // token returned? yes: create the API with it, no: display error 
+   tokenRequest.done(sendWithToken);//.done(): jQuery function, register the function
+   tokenRequest.fail(onError);
+}
+
+// load settings, states and elements
+const GALLERY_PAGE_SIZE = 6;
+let galleryPage = 1;            // which page of the gallery is showing
+let galleryCategories = [];     // the real categories, filled in by loadCategories()
+
+const galleryForm = document.getElementById('galleryFilters');
+const galleryGridEl = document.getElementById('galleryGrid');
+const galleryStatusEl = document.getElementById('galleryStatus');
+const galleryInfoEl = document.getElementById('galleryInfo');
+const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+const prevPageBtn = document.getElementById('prevPageBtn');
+const nextPageBtn = document.getElementById('nextPageBtn');
