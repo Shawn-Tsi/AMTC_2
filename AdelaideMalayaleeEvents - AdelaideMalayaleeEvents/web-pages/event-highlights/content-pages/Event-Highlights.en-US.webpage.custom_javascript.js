@@ -348,17 +348,14 @@ document.getElementById("filterPrice").onchange = renderEvents;
 
 // =========================================
 // Part 2: Gallery
-//=====================================
+//===========================================
 
-// safeAjax Helper from contact-us JS
+//*********Helper: safeAjax Helper from contact-us JS*********
 function safeAjax(options, onSuccess, onError){
    // options: an object contains later request settings
-   // object settings in saveRecord()
    // $.ajax(options) reads these settings to build the request.
-
    // onSuccess: a function runs when the save works
    // onError: when failed
-    
    // when token arrive, this function runs
    function sendWithToken(token){
     try{// try-catch: .$ failed to load
@@ -366,11 +363,9 @@ function safeAjax(options, onSuccess, onError){
     // options.headers created a new property "headers" in options
     // {} create an empty object under that field
     options.headers ={};
-    
     // in the empty object, create a property "__RequestVerificationToken'
     // assign with the token fetched
     options.headers['__RequestVerificationToken'] = token;
-    
     //build request by the settings 
     const saveRequest = $.ajax(options);
     // saved by the server? yes: call onSuccess(), no: display the message
@@ -380,17 +375,16 @@ function safeAjax(options, onSuccess, onError){
         console.error('$.ajax() failed to load',err);
         onError(err);
     }
-   
 }
-
    // ask the token 
    const tokenRequest = shell.getTokenDeferred(); 
    // token returned? yes: create the API with it, no: display error 
    tokenRequest.done(sendWithToken);//.done(): jQuery function, register the function
    tokenRequest.fail(onError);
 }
+//*******End of safeAjax() helper************ 
 
-// load settings, states and elements
+//******PART 2's Settings, States and Elements************
 const GALLERY_PAGE_SIZE = 6;
 let galleryPage = 1;            // which page of the gallery is showing
 let galleryCategories = [];     // the real categories, filled in by loadCategories()
@@ -403,3 +397,67 @@ const applyFiltersBtn = document.getElementById('applyFiltersBtn');
 const clearFiltersBtn = document.getElementById('clearFiltersBtn');
 const prevPageBtn = document.getElementById('prevPageBtn');
 const nextPageBtn = document.getElementById('nextPageBtn');
+
+//*******PART 2's HELPERs ****************************
+
+// xml helper to prevent special characters from affecting xml
+function xmlEscape(text){
+  let safe = String(text);
+  safe.replaceAll('&', '&amp');
+  safe = safe.replaceAll('<', '&lt;');
+  safe = safe.replaceAll('>', '&gt;');
+  safe = safe.replaceAll('"', '&quot;');
+  safe = safe.replaceAll("'", '&apos;');
+  return safe;
+}
+
+// In case when the admin modified the the name(s) of category when the user loaded the older version and submitted. 
+function isCategoryKnown()
+
+
+//************END of HELPERs */
+
+//*******PART 2's Functions ******************
+// create API request, ask for each category and fill in the drop down
+function loadCategories(){
+  const xml =
+        '<fetch distinct="true">' +
+          '<entity name="cr301_eventslist">' +
+            '<attribute name="cr301_category" />' +
+            '<order attribute="cr301_category" />' +
+            '<filter type="and">' +
+              '<condition attribute="statecode" operator="eq" value="0" />' +
+              '<condition attribute="cr301_category" operator="not-null" />' +
+            '</filter>' +
+          '</entity>' +
+        '</fetch>';
+
+    const settings = {
+        type: 'GET',
+        url: '/_api/cr301_eventslists?fetchXml=' + encodeURIComponent(xml)
+    };
+    safeAjax(settings, onCategoriesLoaded, onCategoriesFailed);
+}
+
+function onCategoriesLoaded(data){
+  // called when result came back
+  const select = getElementById('f_category');// select the drop down
+  for(let i = 0; i < data.value.length(); i++){
+    const name = data.value[i].cr301_category;
+    galleryCategories.push(name);
+
+    // create option to HTML
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+  }
+  loadGallery();// when ready, load the gallery page
+}
+
+function onCategoriesFailed(err){
+  console.error('Categories could not be loaded');
+  loadHallery();// load the gallery without category choices
+}
+
+// build the query based on user's choice
