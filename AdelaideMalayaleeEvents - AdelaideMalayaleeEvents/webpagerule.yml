@@ -18,7 +18,6 @@
 - adx_name: Restrict Read on Home
   adx_right: 2
   adx_scope: 1
-  adx_webpageaccesscontrolrule_webrole: []
   adx_webpageaccesscontrolruleid: cb9a3a7e-5a2c-ad07-f7ad-0cc4f2377d3e
   adx_webpageid: 05dc977a-e372-4ae0-a120-b33d88d8baaf
   statecode: 1

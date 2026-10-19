@@ -1,7 +1,5 @@
-adx_accountrelationship: 
 adx_append: false
 adx_appendto: false
-adx_contactrelationship: 
 adx_create: true
 adx_delete: false
 adx_entitylogicalname: cr301_enquiry
@@ -11,7 +9,6 @@ adx_entitypermission_webrole:
 - c055882e-9324-4b88-a575-43d2b1856eb7
 adx_entitypermissionid: 82ecd6a6-4417-46b0-b9c1-60256ad294fd
 adx_parententitypermission: 
-adx_parentrelationship: 
 adx_read: false
 adx_scope: 756150000
 adx_write: false
