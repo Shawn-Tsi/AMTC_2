@@ -8,7 +8,7 @@
       </p>
     </header>
 
-<!--=========Data For Calendar=====================-->
+<!--=========Query and Fetch data For Calendar=====================-->
 <!----------On the Server, FetchXML-->
 {% comment %}
   Query: all ACTIVE events (statecode 0 = Active), oldest date first.
@@ -49,12 +49,17 @@
   ]`);
 </script>
 <!------------End of Browser Behaviour for Calendar Data processing------------->
-<!--===========End of Data Fetching From Dataverse for Calendar block================-->
+<!--===========End of Query and Data Fetching From Dataverse for Calendar block================-->
 
 <!--===================Event Gallary=============================== -->
 <!------------Filter Form, select and order the events to be displayed-->
 // selector to filter the events
 <form id="galleryFilters" class="filter-form">
+  // select by category
+  <label for="f_category">Category</label>
+  <select id="f_category">
+    <option value="">All categories</option>
+  </select>
   // select by price
   <label for="f_price">Price</label>
   <select id="f_price">
@@ -97,7 +102,7 @@
 
 
 
-<!--Calendar section-->
+<!--====================Calendar Block=======================-->
 <div class="row sectionBlockLayout text-start" style="padding: 8px;">
   <div class="container">
     <h1>Event Calendar</h1>
@@ -143,11 +148,13 @@
     <div class="filter-bar">
       <select id="filterCategory">
         <option value="">All categories</option>
-
-        {% assign categories = events.results.entities | map: "cr301_category" | uniq %}
-
+        // read calendarEvents and skip blank categories
+        {% assign categories = calendarEvents.results.entities | map: "cr301_category" | uniq %}
         {% for cat in categories %}
-          <option value="{{ cat }}">{{ cat }}</option>
+          {% if cat != blank %}
+          // "| escape" prevent categories such as "food & drink" affect the page
+          <option value="{{ cat | escape }}">{{ cat | escape }}</option>
+          {% endif %}
         {% endfor %}
       </select>
 
@@ -161,7 +168,6 @@
     <div class="events-list" id="eventsList"></div>
   </div>
 </div>
+<!--=================END of the Calendar Block====================-->
 
-{{ 'Event Highlights.en-US.customcss.css' | webfileurl }}
-{{ 'Event Highlights.en-US.customjs.js' | webfileurl }}
 </div>
