@@ -388,6 +388,12 @@ function safeAjax(options, onSuccess, onError){
 const GALLERY_PAGE_SIZE = 6;
 let galleryPage = 1;            // which page of the gallery is showing
 let galleryCategories = [];     // the real categories, filled in by loadCategories()
+// value: what JS reads, label:what the user sees, order:the FetchXML sort
+const GALLERY_SORTS = [
+    { value: 'date-desc', label: 'Date (newest first)', order: '<order attribute="cr301_eventdate" descending="true" /><order attribute="cr301_eventname" />' },
+    { value: 'date',      label: 'Date (oldest first)', order: '<order attribute="cr301_eventdate" /><order attribute="cr301_eventname" />' },
+    { value: 'title',     label: 'Title (A–Z)',         order: '<order attribute="cr301_eventname" /><order attribute="cr301_eventdate" />' }
+];
 
 const galleryForm = document.getElementById('galleryFilters');
 const galleryGridEl = document.getElementById('galleryGrid');
@@ -403,7 +409,7 @@ const nextPageBtn = document.getElementById('nextPageBtn');
 // xml helper to prevent special characters from affecting xml
 function xmlEscape(text){
   let safe = String(text);
-  safe.replaceAll('&', '&amp');
+  safe = safe.replaceAll('&', '&amp;');
   safe = safe.replaceAll('<', '&lt;');
   safe = safe.replaceAll('>', '&gt;');
   safe = safe.replaceAll('"', '&quot;');
@@ -411,13 +417,31 @@ function xmlEscape(text){
   return safe;
 }
 
-// In case when the admin modified the the name(s) of category when the user loaded the older version and submitted. 
-function isCategoryKnown()
+// For the period when the admin modified the the name(s) of category 
+// but the user has loaded the older version. 
+function isCategoryKnown(name){
+  for(let i = 0;i < galleryCategories.length; i++){
+    if(galleryCategories[i] === name){
+      return true;
+    }
+  }
+  return false;
+}
 
-
+// for sorting, convert the selected sorting option into FetchXML tags
+function getSortOrderXML(sort){
+  for(let i=0;i<GALLERY_SORTS.length; i++){
+    if(GALLERY_SORTS[i].value === sort){
+      return GALLERY_SORTS[i].order;//read the fetchXML filed
+    }
+  }
+  return GALLERY_SORTS[0].order;// the default 
+}
 //************END of HELPERs */
 
 //*******PART 2's Functions ******************
+
+// --------Category SECTION-------------
 // create API request, ask for each category and fill in the drop down
 function loadCategories(){
   const xml =
@@ -441,8 +465,8 @@ function loadCategories(){
 
 function onCategoriesLoaded(data){
   // called when result came back
-  const select = getElementById('f_category');// select the drop down
-  for(let i = 0; i < data.value.length(); i++){
+  const select = document.getElementById('f_category');// select the drop down
+  for(let i = 0; i < data.value.length; i++){
     const name = data.value[i].cr301_category;
     galleryCategories.push(name);
 
@@ -457,7 +481,37 @@ function onCategoriesLoaded(data){
 
 function onCategoriesFailed(err){
   console.error('Categories could not be loaded');
-  loadHallery();// load the gallery without category choices
+  loadGallery();// load the gallery without category choices
 }
+//---------END of Category-Part 2----------
+
+//--------Sorting SECTION----------------------
+// build the options in HTML
+function fillSortOptions(){
+  // samely, specify which list element
+  const select = document.getElementById('f_sort');
+  for(let i=0; i<GALLERY_SORTS.length; i++){
+    const option = document.createElement('option');
+    option.value = GALLERY_SORTS[i].value;
+    option.textContent = GALLERY_SORTS[i].label;
+    select.appendChild(option);
+  }
+}
+// read what user 
+
 
 // build the query based on user's choice
+function buildGalleryFetchXML(){
+  // read the form
+  let category = document.getElementById('f_category').value;
+  let price = document.getElementById('f_price').value;
+  let from = document.getElementById('f_from').value;
+  let to = document.getElementById('f_to').value;
+  const sort = document.getElementById('f_sort').value;
+  const orderXML = getSortOrderXML(sort);
+  
+
+  
+
+
+}

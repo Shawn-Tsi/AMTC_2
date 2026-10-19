@@ -53,34 +53,28 @@
 
 <!--===================Event Gallary=============================== -->
 <!------------Filter Form, select and order the events to be displayed-->
-// selector to filter the events
+<!--selector to filter the events-->
 <form id="galleryFilters" class="filter-form">
-  // select by category
+  <!--select by category-->
   <label for="f_category">Category</label>
   <select id="f_category">
     <option value="">All categories</option>
   </select>
-  // select by price
+  <!--select by price-->
   <label for="f_price">Price</label>
   <select id="f_price">
     <option value="">All prices</option>
     <option value="free">Free</option>
     <option value="paid">Paid</option>
   </select>
-  // select by time period
+  <!--select by time period-->
   <lable for="f_from">From</lable>
   <input type="date" id="f_from">
   <lable for="f_to">To</lable>
   <input type="date" id="f_to">
-  // order of display
+  <!--Order of display-->
   <lable for="f_sort">Sort by</lable>
-  <select id="f_sort">
-    // order by date
-    <option value="date-desc">Date(newest first)</option>
-    <option value="date">Date(oldest first)</option>
-    // order by the initial letter
-    <option value="title">Title(A-Z)</option>
-  </select>
+  <select id="f_sort"></select>
   <button type="submit" class="btn btn-primary" id="applyFiltersBtn">Apply</button>
   <button type="button" class="btn" id="clearFilterBtn">Clear</button>
 </form>
