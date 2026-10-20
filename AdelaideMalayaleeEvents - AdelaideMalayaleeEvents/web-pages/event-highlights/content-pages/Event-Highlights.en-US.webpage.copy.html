@@ -8,21 +8,34 @@
       </p>
     </header>
 
-<!--LIQUID CODE FOR FETCHXML-->
-{% fetchxml events %}
-<fetch top="10">
+<!--=========Query and Fetch data For Calendar=====================-->
+<!----------On the Server, FetchXML-->
+{% comment %}
+  Query: all ACTIVE events (statecode 0 = Active), oldest date first.
+  Then, stores the result as JSON variable "calendarEvents" and used by the script below.
+{% endcomment %}
+
+{% fetchxml calendarEvents %}
+<fetch>
   <entity name="cr301_eventslist">
-    <all-attributes />
+    <attribute name="cr301_eventname"></attribute>
+    <attribute name="cr301_eventdate"></attribute>
+    <attribute name="cr301_eventdescription"></attribute>
+    <attribute name="cr301_category"></attribute>
+    <attribute name="cr301_eventticketcost"></attribute>
+    <attribute name="cr301_venuelocation"></attribute>
+    <order attribute="cr301_eventdate"></order>
+    <filter type="and">
+      <condition attribute="statecode" operator="eq" value="0"></condition>
+    </filter>
   </entity>
 </fetch>
 {% endfetchxml %}
-
-<p>Records found: {{ events.results.entities.size }}</p>
-
-<!--DATA FROM DATAVERSE INTO A STRUCTURED FORMAT-->
+<!---------End of FetchXML on the Server------------->
+<!--In the browser, JSON.parse() transform JSON into JS array for objects-->
 <script>
   window.eventsData = JSON.parse(`[
-    {% for event in events.results.entities %}
+    {% for event in calendarEvents.results.entities %}
     {
       "name": "{{ event.cr301_eventname | escape }}",
       "date": "{{ event.cr301_eventdate | date: 'yyyy-MM-dd' }}",
@@ -35,63 +48,55 @@
     {% endfor %}
   ]`);
 </script>
+<!------------End of Browser Behaviour for Calendar Data processing------------->
+<!--===========End of Query and Data Fetching From Dataverse for Calendar block================-->
 
-
-<!--EVENT CARD/ GALLERY FORMATTING-->
+<!--===================Event Gallary=============================== -->
+<!------------Filter Form, select and order the events to be displayed-->
+<!--selector to filter the events-->
+<form id="galleryFilters" class="filter-form">
+  <!--select by category-->
+  <label for="f_category">Category</label>
+  <select id="f_category">
+    <option value="">All categories</option>
+  </select>
+  <!--select by price-->
+  <label for="f_price">Price</label>
+  <select id="f_price">
+    <option value="">All prices</option>
+    <option value="free">Free</option>
+    <option value="paid">Paid</option>
+  </select>
+  <!--select by time period-->
+  <label for="f_from">From</label>
+  <input type="date" id="f_from">
+  <label for="f_to">To</label>
+  <input type="date" id="f_to">
+  <!--Order of display-->
+  <label for="f_sort">Sort by</label>
+  <select id="f_sort"></select>
+  <button type="submit" class="btn btn-primary" id="applyFiltersBtn">Apply</button>
+  <button type="button" class="btn" id="clearFiltersBtn">Clear</button>
+</form>
+<!--End of the filter form-->
+<!---Galary Grids area======-->
 <div>
  <main class="gallery-page">
-
-  <section class="events-grid">
-
-    {% for event in events.results.entities %}
-    <div
-      class="event-card"
-      data-date="{{ event.cr301_eventdate | date: 'yyyy-MM-dd' }}"
-      onclick="goToEventDate(this)">
-
-      <h3>{{ event.cr301_eventname }}</h3>
-
-      <p><strong>Date:</strong> {{ event.cr301_eventdate | date: "dd-MM-yyyy" }}</p>
-      <p><strong>Time:</strong> {{ event.cr301_eventdate | date: "hh:mm tt" }}</p>
-      <p><strong>Venue:</strong> {{ event.cr301_venuelocation | default: "N/A" }}</p>
-      
-      <iframe
-        title="Event location map"
-        src="https://maps.google.com/maps?q={{ event.cr301_venuelocation | default: 'N/A' | url_encode }}&amp;output=embed"
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        allowfullscreen
-        style="
-          display: block;
-          width: 100%;
-          height: 260px;
-          border: 1px solid #e5e7eb;
-          border-radius: 16px;
-          margin-top: 14px;
-          background: #f3f4f6;
-          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-        ">
-      </iframe>
-
-      <p><strong>Category:</strong> {{ event.cr301_category | default: "General" }}</p>
-      <div class="event-description">
-        <strong>Description:</strong> {{ event.cr301_eventdescription }}
-      </div>
-
-      <div class="event-price">
-        ${{ event.cr301_eventticketcost | default: 0 }}
-      </div>
-    </div>
-    {% endfor %}
-
-  </section>
-
+  <p id="galleryStatus" class="no-results" aria-live="polite">Loading events.....</p>
+  <section class="events-grid" id="galleryGrid"></section>
+  <nav class="pager" aria-label="Event Pages">
+    <button type="button" class="btn" id="prevPageBtn" disabled>Previous</button>
+    <span id="galleryInfo"></span>
+    <button type="button" class="btn" id="nextPageBtn" disabled>Next</button>
+  </nav>
  </main>
 </div>
+<!--End of galary grid area-->
+<!--======End of Event Gallery======================-->
 
 
 
-<!--Calendar section-->
+<!--====================Calendar Block=======================-->
 <div class="row sectionBlockLayout text-start" style="padding: 8px;">
   <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
     <h1>Event Calendar</h1>
@@ -113,9 +118,9 @@
     <div class="calendar-header">
       <div class="calendar-title" id="calendarTitle">Month YYYY</div>
       <div class="calendar-nav">
-        <button class="btn" id="prevMonthBtn">◀ Prev</button>
-        <button class="btn" id="nextMonthBtn">Next ▶</button>
-        <button class="btn" id="todayBtn">Today</button>
+        <button type="button" class="btn" id="prevMonthBtn">◀ Prev</button>
+        <button type="button" class="btn" id="nextMonthBtn">Next ▶</button>
+        <button type="button" class="btn" id="todayBtn">Today</button>
       </div>
     </div>
 
@@ -146,11 +151,13 @@
     <div class="filter-bar">
       <select id="filterCategory">
         <option value="">All categories</option>
-
-        {% assign categories = events.results.entities | map: "cr301_category" | uniq %}
-
+        // read calendarEvents and skip blank categories
+        {% assign categories = calendarEvents.results.entities | map: "cr301_category" | uniq %}
         {% for cat in categories %}
-          <option value="{{ cat }}">{{ cat }}</option>
+          {% if cat != blank %}
+          // "| escape" prevent categories such as "food & drink" affect the page
+          <option value="{{ cat | escape }}">{{ cat | escape }}</option>
+          {% endif %}
         {% endfor %}
       </select>
 
@@ -164,6 +171,6 @@
     <div class="events-list" id="eventsList"></div>
   </div>
 </div>
+<!--=================END of the Calendar Block====================-->
 
-{{ 'Event Highlights.en-US.customcss.css' | webfileurl }}
-{{ 'Event Highlights.en-US.customjs.js' | webfileurl }}
+</div>
