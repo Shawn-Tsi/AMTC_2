@@ -68,15 +68,15 @@
     <option value="paid">Paid</option>
   </select>
   <!--select by time period-->
-  <lable for="f_from">From</lable>
+  <label for="f_from">From</label>
   <input type="date" id="f_from">
-  <lable for="f_to">To</lable>
+  <label for="f_to">To</label>
   <input type="date" id="f_to">
   <!--Order of display-->
-  <lable for="f_sort">Sort by</lable>
+  <label for="f_sort">Sort by</label>
   <select id="f_sort"></select>
   <button type="submit" class="btn btn-primary" id="applyFiltersBtn">Apply</button>
-  <button type="button" class="btn" id="clearFilterBtn">Clear</button>
+  <button type="button" class="btn" id="clearFiltersBtn">Clear</button>
 </form>
 <!--End of the filter form-->
 <!---Galary Grids area======-->
@@ -84,7 +84,7 @@
  <main class="gallery-page">
   <p id="galleryStatus" class="no-results" aria-live="polite">Loading events.....</p>
   <section class="events-grid" id="galleryGrid"></section>
-  <nav class="paper" aria-label="Event Pages">
+  <nav class="pager" aria-label="Event Pages">
     <button type="button" class="btn" id="prevPageBtn" disabled>Previous</button>
     <span id="galleryInfo"></span>
     <button type="button" class="btn" id="nextPageBtn" disabled>Next</button>

@@ -461,3 +461,10 @@ h2, .calendar-title {
   font-size: 0.9rem;
   cursor: pointer;
 }
+/* ===== Event Gallery: filter bar, pager, busy buttons, map ===== */
+.filter-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; margin: 20px auto; max-width: 1000px; }
+.filter-form select, .filter-form input { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 0.9rem; }
+.pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin: 20px 0; }
+.no-results { text-align: center; padding: 20px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.event-map { display: block; width: 100%; height: 260px; border: 1px solid #e5e7eb; border-radius: 16px; margin-top: 14px; background: #f3f4f6; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); }

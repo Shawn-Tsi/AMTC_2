@@ -350,7 +350,7 @@ document.getElementById("filterPrice").onchange = renderEvents;
 // Part 2: Gallery
 //===========================================
 
-//*********Helper: safeAjax Helper from contact-us JS*********
+//*********safeAjax Helper from contact-us JS*********
 function safeAjax(options, onSuccess, onError){
    // options: an object contains later request settings
    // $.ajax(options) reads these settings to build the request.
@@ -437,6 +437,8 @@ function getSortOrderXML(sort){
   }
   return GALLERY_SORTS[0].order;// the default 
 }
+
+
 //************END of HELPERs */
 
 //*******PART 2's Functions ******************
@@ -501,17 +503,222 @@ function fillSortOptions(){
 
 
 // build the query based on user's choice
-function buildGalleryFetchXML(){
-  // read the form
-  let category = document.getElementById('f_category').value;
-  let price = document.getElementById('f_price').value;
-  let from = document.getElementById('f_from').value;
-  let to = document.getElementById('f_to').value;
-  const sort = document.getElementById('f_sort').value;
-  const orderXML = getSortOrderXML(sort);
-  
+// Read the filter bar and turn it into one FetchXML text for the current page
+function buildGalleryFetchXml() {
+    // read the form
+    let category = document.getElementById('f_category').value;
+    let price = document.getElementById('f_price').value;
+    let from = document.getElementById('f_from').value;     // "2026-06-05" or ""
+    let to = document.getElementById('f_to').value;
+    const sort = document.getElementById('f_sort').value;
 
-  
+    
+    // sort: look it up in GALLERY_SORTS 
+    const orderXml = getSortOrderXML(sort);
 
+    // conditions: always Active and past; the rest only when chosen
+    const today = dateKey(new Date());      // "2026-10-18" 
+    let conditionsXml =
+        '<condition attribute="statecode" operator="eq" value="0" />' +
+        '<condition attribute="cr301_eventdate" operator="lt" value="' + today + '" />';
+    if (category !== '') {
+      conditionsXml = conditionsXml + '<condition attribute="cr301_category" operator="eq" value="' + xmlEscape(category) + '" />';
+    }
+    if (price === 'free') {
+      conditionsXml = conditionsXml + '<condition attribute="cr301_eventticketcost" operator="eq" value="0" />';
+    }
+    if (price ==='paid'){
+      conditionsXml = conditionsXml + '<condition attribute="cr301_eventticketcost" operator="gt" value="0" />';
+    }
+    if (from !== '') {
+        conditionsXml = conditionsXml + '<condition attribute="cr301_eventdate" operator="on-or-after" value="' + xmlEscape(from) + '" />';
+    }
+    if (to !== '') {
+      conditionsXml = conditionsXml + '<condition attribute="cr301_eventdate" operator="on-or-before" value="' + xmlEscape(to) + '" />';
+    }
 
+    // Final construct
+    return '<fetch count="' + GALLERY_PAGE_SIZE + '" page="' + galleryPage + '" returntotalrecordcount="true">' +
+             '<entity name="cr301_eventslist">' +
+               '<attribute name="cr301_eventname" />' +
+               '<attribute name="cr301_eventdate" />' +
+               '<attribute name="cr301_eventdescription" />' +
+               '<attribute name="cr301_category" />' +
+               '<attribute name="cr301_eventticketcost" />' +
+               '<attribute name="cr301_venuelocation" />' +
+               orderXml +
+               '<filter type="and">' + conditionsXml + '</filter>' +
+             '</entity>' +
+           '</fetch>';
 }
+
+// ask the Web API for one page of events
+function loadGallery() {
+  setGalleryBusy(true);
+  galleryStatusEl.textContent = 'Loading events...';
+
+  const settings = {
+    type: 'GET',
+    url: '/_api/cr301_eventslists?fetchXml=' + encodeURIComponent(buildGalleryFetchXml())
+  };
+  safeAjax(settings, onGalleryLoaded, onGalleryFailed);
+}
+
+// when the server answered with up to 6 events
+function onGalleryLoaded(data) {
+  setGalleryBusy(false);
+
+  const rows = data.value;
+  const total = data['@odata.count'];
+  const more = data['@Microsoft.Dynamics.CRM.morerecords'];
+
+  galleryGridEl.innerHTML = '';                 // remove the old cards
+  for (let i = 0; i < rows.length; i++) {
+      galleryGridEl.appendChild(makeGalleryCard(rows[i]));
+  }
+
+  if (rows.length === 0) {
+      galleryStatusEl.textContent = 'No past events match these filters.';
+  } else {
+      galleryStatusEl.textContent = '';
+  }
+  showGalleryPager(total, more);                
+}
+
+// when the request failed (no token, server error, no internet...)
+function onGalleryFailed(err) {
+  setGalleryBusy(false);
+  console.error('Gallery could not be loaded', err);
+  galleryGridEl.innerHTML = '';
+  galleryInfoEl.textContent = '';
+  galleryStatusEl.textContent = 'Sorry, the events could not be loaded. Please refresh the page.';
+}
+
+// One event → one card element
+function makeGalleryCard(row) {
+  const iso = row.cr301_eventdate;          // "2026-06-11T19:00:00Z"
+  const day = iso.substring(0, 10);         // "2026-06-11"
+
+  const card = document.createElement('div');
+  card.className = 'event-card';
+  card.setAttribute('data-date', day);
+  card.onclick = function () {
+      goToEventDate(card);                  // jump to the calendar
+  };
+
+  addGalleryText(card, 'h3', row.cr301_eventname);
+  addGalleryLine(card, 'Date', formatGalleryDay(day));
+  addGalleryLine(card, 'Time', formatGalleryTime(iso));
+  addGalleryLine(card, 'Venue', row.cr301_venuelocation || 'N/A');
+  addGalleryMap(card, row.cr301_venuelocation);   // Google map
+  addGalleryLine(card, 'Category', row.cr301_category || 'General');
+
+  const description = addGalleryLine(card, 'Description', row.cr301_eventdescription || '');
+  description.className = 'event-description';
+
+  const price = addGalleryText(card, 'div', '$' + (row.cr301_eventticketcost || 0));
+  price.className = 'event-price';
+
+  return card;
+}
+
+// Add <tag>text</tag> to parent
+function addGalleryText(parent, tag, text) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+}
+
+// Add <p><strong>Label: </strong>value</p> to parent
+function addGalleryLine(parent, label, value) {
+    const p = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = label + ': ';
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(value));
+    parent.appendChild(p);
+    return p;
+}
+
+// "2026-06-11T19:00:00Z" → "07:00 PM"
+function formatGalleryTime(iso) {
+  const hours = Number(iso.substring(11, 13));
+  const minutes = iso.substring(14, 16);
+  let suffix = 'AM';
+  if (hours >= 12) { suffix = 'PM'; }
+  let hours12 = hours % 12;
+  if (hours12 === 0) { hours12 = 12; }
+  return pad(hours12) + ':' + minutes + ' ' + suffix;     
+}
+
+// "2026-06-11" → "11-06-2026"
+function formatGalleryDay(day) {
+  return day.substring(8, 10) + '-' + day.substring(5, 7) + '-' + day.substring(0, 4);
+}
+
+// Add a Google Map of the venue to the card. No venue → no map.
+function addGalleryMap(card, venue) {
+  if (!venue) {
+      return; // don't map the text "N/A"
+  }
+
+  const map = document.createElement('iframe');
+  map.title = 'Event location map';
+  // encodeURIComponent = Liquid's | url_encode: "Town Hall" → "Town%20Hall"
+  map.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(venue) + '&output=embed';
+  map.loading = 'lazy'; // only loads when scrolled into view
+  map.referrerPolicy = 'no-referrer-when-downgrade';
+  map.allowFullscreen = true;
+  map.className = 'event-map';                 
+  card.appendChild(map);
+}
+
+// Grey out the buttons while a request is on its way 
+function setGalleryBusy(isBusy) {
+  applyFiltersBtn.disabled = isBusy;
+  clearFiltersBtn.disabled = isBusy;
+  prevPageBtn.disabled = isBusy;
+  nextPageBtn.disabled = isBusy;
+}
+
+// "Page 2 of 3 (14 events)", and Previous / Next on or off 
+function showGalleryPager(total, more) {
+  if (typeof total !== 'number') { total = 0; }
+  let totalPages = Math.ceil(total / GALLERY_PAGE_SIZE);
+  if (totalPages < 1) { totalPages = 1; }
+
+  galleryInfoEl.textContent = 'Page ' + galleryPage + ' of ' + totalPages + ' (' + total + ' events)';
+  prevPageBtn.disabled = (galleryPage <= 1);
+  nextPageBtn.disabled = (more !== true);
+}
+
+// Apply: no page reload , back to page 1
+galleryForm.onsubmit = function (event) {
+  event.preventDefault();
+  galleryPage = 1;
+  loadGallery();
+};
+
+// Clear: every field back to its first option, page 1
+clearFiltersBtn.onclick = function () {
+  galleryForm.reset();
+  galleryPage = 1;
+  loadGallery();
+};
+
+nextPageBtn.onclick = function () {
+  galleryPage = galleryPage + 1;
+  loadGallery();
+};
+
+prevPageBtn.onclick = function () {
+  galleryPage = galleryPage - 1;
+  loadGallery();
+};
+
+// START: no future dates in the pickers (the gallery has none), then load
+document.getElementById('f_from').max = dateKey(new Date());
+document.getElementById('f_to').max = dateKey(new Date());
+fillSortOptions();// BEFORE loading: buildGalleryFetchXml reads f_sort
+loadCategories(); // → onCategoriesLoaded → loadGallery
