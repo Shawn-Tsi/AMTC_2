@@ -31,7 +31,7 @@ if [ "$BRANCH" != "main" ]; then
   stop "You are on '$BRANCH'. Switch first:  git checkout main"
 fi
 
-2. No unsaved or uncommitted changes, so the live site matches GitHub.
+# 2. No unsaved or uncommitted changes, so the live site matches GitHub.
 if [ -n "$(git -C "$REPO_DIR" status --porcelain)" ]; then
   git -C "$REPO_DIR" status --short
   stop "You have changes that aren't committed (listed above)."
