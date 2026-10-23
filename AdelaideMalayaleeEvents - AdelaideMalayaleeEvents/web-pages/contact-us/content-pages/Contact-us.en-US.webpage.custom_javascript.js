@@ -201,11 +201,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const dateValue = document.getElementById('eventDate').value.trim();
             const costValue = document.getElementById('eventCost').value.trim();
             const detailsValue = document.getElementById('eventDetails').value.trim();
+            const venueValue = document.getElementById('eventVenue').value.trim();
 
             // convert and add into record if exist
             if(dateValue){
                 // add second and Z so that web API can accept
                 record.cr301_eventdate = dateValue + ':00Z';
+            }
+
+            if(venueValue) {
+                // add venue into record
+                record.cr301_venuelocation = venueValue;
             }
 
             if(costValue){
@@ -236,3 +242,33 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 });
+
+
+// This part is for validating venue location when adding event.
+document.addEventListener('DOMContentLoaded', function () {
+    const mapButton = document.getElementById('map-search');
+    const venueInput = document.getElementById('eventVenue');
+    const mapFrame = document.getElementById('google-map-frame');
+
+    if (!mapButton || !venueInput || !mapFrame) {
+        console.error('Google Map: element not found');
+        return;
+    }
+
+    mapButton.addEventListener('click', function (event) {
+        event.preventDefault();
+
+        const place = venueInput.value.trim();
+
+        if (!place) {
+            alert('Please enter an event venue first.');
+            venueInput.focus();
+            return;
+        }
+
+        const mapUrl = 'https://maps.google.com/maps?q='+encodeURIComponent(place) +'&output=embed';
+        mapFrame.src = mapUrl;
+    });
+});
+
+
