@@ -201,11 +201,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const dateValue = document.getElementById('eventDate').value.trim();
             const costValue = document.getElementById('eventCost').value.trim();
             const detailsValue = document.getElementById('eventDetails').value.trim();
+            const venueValue = document.getElementById('eventVenue').value.trim();
 
             // convert and add into record if exist
             if(dateValue){
                 // add second and Z so that web API can accept
                 record.cr301_eventdate = dateValue + ':00Z';
+            }
+
+            if(venueValue) {
+                // add venue into record
+                record.cr301_venuelocation = venueValue;
             }
 
             if(costValue){
