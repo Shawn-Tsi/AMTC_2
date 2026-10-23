@@ -245,17 +245,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 // This part is for validating venue location when adding event.
-function updateMap() {
-    const place = document.getElementById('eventVenue').value.trim();
-    const mapFrame = document.getElementById("google-map-frame");
+document.addEventListener('DOMContentLoaded', function () {
+    const mapButton = document.getElementById('map-search');
+    const venueInput = document.getElementById('eventVenue');
+    const mapFrame = document.getElementById('google-map-frame');
 
-    if (!place) {
+    if (!mapButton || !venueInput || !mapFrame) {
+        console.error('Google Map: element not found');
         return;
     }
 
-    const mapUrl = "https://maps.google.com/maps?q="+encodeURIComponent(place)+"&output=embed";
-    mapFrame.src = mapUrl;
-}
-document.getElementById("map-search").addEventListener("click", updateMap);
+    mapButton.addEventListener('click', function (event) {
+        event.preventDefault();
+
+        const place = venueInput.value.trim();
+
+        if (!place) {
+            alert('Please enter an event venue first.');
+            venueInput.focus();
+            return;
+        }
+
+        const mapUrl = 'https://maps.google.com/maps?q='+encodeURIComponent(place) +'&output=embed';
+        mapFrame.src = mapUrl;
+    });
+});
 
 
