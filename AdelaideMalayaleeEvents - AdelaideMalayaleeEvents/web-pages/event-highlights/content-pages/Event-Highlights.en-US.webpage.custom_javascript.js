@@ -516,11 +516,9 @@ function buildGalleryFetchXml() {
     // sort: look it up in GALLERY_SORTS 
     const orderXml = getSortOrderXML(sort);
 
-    // conditions: always Active and past; the rest only when chosen
-    const today = dateKey(new Date());      // "2026-10-18" 
+    // conditions: always Active (past and upcoming); the rest only when chosen
     let conditionsXml =
-        '<condition attribute="statecode" operator="eq" value="0" />' +
-        '<condition attribute="cr301_eventdate" operator="lt" value="' + today + '" />';
+        '<condition attribute="statecode" operator="eq" value="0" />';
     if (category !== '') {
       conditionsXml = conditionsXml + '<condition attribute="cr301_category" operator="eq" value="' + xmlEscape(category) + '" />';
     }
@@ -578,7 +576,7 @@ function onGalleryLoaded(data) {
   }
 
   if (rows.length === 0) {
-      galleryStatusEl.textContent = 'No past events match these filters.';
+      galleryStatusEl.textContent = 'No events match these filters.';
   } else {
       galleryStatusEl.textContent = '';
   }
@@ -717,8 +715,6 @@ prevPageBtn.onclick = function () {
   loadGallery();
 };
 
-// START: no future dates in the pickers (the gallery has none), then load
-document.getElementById('f_from').max = dateKey(new Date());
-document.getElementById('f_to').max = dateKey(new Date());
+// START: fill the sort options, then load
 fillSortOptions();// BEFORE loading: buildGalleryFetchXml reads f_sort
 loadCategories(); // → onCategoriesLoaded → loadGallery
