@@ -33,7 +33,7 @@ function safeAjax(options, onSuccess, onError){
     saveRequest.fail(onError);//
     }catch(err){// when $.ajax(options) crash
         console.error('$.ajax() failed to load',err);
-        onError(err);
+        onError(err);// err.status is "undefined"
     }
    
 }
@@ -117,7 +117,13 @@ document.addEventListener('DOMContentLoaded', function () {
             // xhr: object holding status code and responseText from server
             console.error('Save failed: ', xhr.status, xhr.responseText);
             // display to the user
-            formStatus.textContent = 'Sorry, communication failed';
+            if(xhr.status === 401 || xhr.status === 403){
+                // for those try to add event by console
+                formStatus.textContent = 'Please sign in to add an event.'
+            }else{
+                formStatus.textContent = 'Sorry, communication failed';
+            }
+            
             // don't clear and reset the form
             formStatus.style.color = 'red';
             submitBtn.disabled = false;

@@ -8,8 +8,17 @@
       ><select id="inquiryType" required="">
         <option value="">Choose</option>
         <option value="question">Question</option>
+        <!--add-event option only for signed in user-->
+        <!--non-signed in user's HTML will not contain what is in
+        {%if user%}-->
+        {% if user %}
         <option value="add-event">Add Event</option>
+        {% endif %}
       </select>
+      <!--Hint for non-user that they can register to add event-->
+      {% unless user%}
+      <p class="sign-in-hint">Want to add an event? <a href="{{ website.sign_in_url_substitution }}">Sign in</a> first .</p>
+      {% endunless %}
     </div>
     <!-- EVENT FIELDS -->
     <div id="eventFields" class="hidden">
