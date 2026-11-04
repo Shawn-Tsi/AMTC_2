@@ -5,9 +5,8 @@ adx_contactrelationship:
 adx_create: true
 adx_delete: true
 adx_entitylogicalname: cr301_eventslist
-adx_entityname: Event List
+adx_entityname: Event List - admin
 adx_entitypermission_webrole:
-- b96fdda5-ea4d-412b-87a0-aacbef54347f
 - f566f785-cf51-f111-bec7-6045bd4017cc
 adx_entitypermissionid: 1a656e91-b151-f111-bec7-6045bd4017cc
 adx_parententitypermission: 

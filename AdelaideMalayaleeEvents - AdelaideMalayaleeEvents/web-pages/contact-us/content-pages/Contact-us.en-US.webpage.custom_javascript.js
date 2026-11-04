@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // display to the user
             if(xhr.status === 401 || xhr.status === 403){
                 // for those try to add event by console
-                formStatus.textContent = 'Please sign in to add an event.'
+                formStatus.textContent = 'Please sign in to add an event.';
             }else{
                 formStatus.textContent = 'Sorry, communication failed';
             }

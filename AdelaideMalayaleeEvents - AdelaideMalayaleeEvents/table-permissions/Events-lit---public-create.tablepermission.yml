@@ -1,7 +1,5 @@
-adx_accountrelationship: 
 adx_append: false
 adx_appendto: false
-adx_contactrelationship: 
 adx_create: false
 adx_delete: false
 adx_entitylogicalname: cr301_eventslist
@@ -11,7 +9,6 @@ adx_entitypermission_webrole:
 - c055882e-9324-4b88-a575-43d2b1856eb7
 adx_entitypermissionid: 8a889c3a-90e6-4d3f-92ae-33e3c095e8a8
 adx_parententitypermission: 
-adx_parentrelationship: 
 adx_read: true
 adx_scope: 756150000
 adx_write: false

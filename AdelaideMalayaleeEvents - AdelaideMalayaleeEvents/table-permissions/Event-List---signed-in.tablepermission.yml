@@ -1,0 +1,16 @@
+adx_accountrelationship: 
+adx_append: false
+adx_appendto: false
+adx_contactrelationship: 
+adx_create: true
+adx_delete: false
+adx_entitylogicalname: cr301_eventslist
+adx_entityname: Event List - signed-in
+adx_entitypermission_webrole:
+- b96fdda5-ea4d-412b-87a0-aacbef54347f
+adx_entitypermissionid: da0bdc24-51ab-4e2e-8448-9780eab5b1f6
+adx_parententitypermission: 
+adx_parentrelationship: 
+adx_read: true
+adx_scope: 756150000
+adx_write: false
