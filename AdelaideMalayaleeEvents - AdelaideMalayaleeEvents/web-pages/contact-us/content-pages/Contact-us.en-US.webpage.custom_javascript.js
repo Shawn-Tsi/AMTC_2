@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
-    // 2-2----------HELPERs-----------------
+    // =============2-2 HELPERs==================
     // helper 1: update form view
     // SHOW / HIDE FIELDS
     // (which is display: none in the page CSS).
@@ -89,10 +89,16 @@ document.addEventListener('DOMContentLoaded', function () {
             eventNameField.removeAttribute('required');
         }
     }
-
     
+    //helper 2: style helper for error message in formStatus
+    function showError(text){
+        formStatus.textContent = text;
+        formStatus.style.color = 'red';
+    }
 
-    // helper 2 
+
+
+    // helper 3 
     // save and send through API to Dataverse table
     // url_in: /_api/ + entity set name
     // record: {logical column name: value,}
@@ -119,13 +125,12 @@ document.addEventListener('DOMContentLoaded', function () {
             // display to the user
             if(xhr.status === 401 || xhr.status === 403){
                 // for those try to add event by console
-                formStatus.textContent = 'Please sign in to add an event.';
+                showError('Please sign in to add an event.');
             }else{
-                formStatus.textContent = 'Sorry, communication failed';
+                showError('Sorry, communication failed');
             }
-            
-            // don't clear and reset the form
-            formStatus.style.color = 'red';
+
+            // recover the submission button 
             submitBtn.disabled = false;
         }
         // What to send and where to send
@@ -154,7 +159,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-    // 2-3: the code which does the actual work
+    
+    //====================END of the Helper Section=====================
+
+    // =================2-3: the code which does the actual work=================
     // Register: run updateFormView LATER, each time the dropdown changes (no brackets = don't run yet).
     inquiryType.addEventListener('change', updateFormView);
     // Run it NOW, once, so the fields match the dropdown on page load.
@@ -171,14 +179,29 @@ document.addEventListener('DOMContentLoaded', function () {
         // Guard clause: if any "required" field is empty (or the email is
         // invalid), show a message and stop here.
         if (!contactForm.checkValidity()) {
-            formStatus.textContent = 'Please complete all required fields.';
-            formStatus.style.color = 'red';
+            showError('Please complete all required fields.');
             return;
         }
 
         // --------------QUESTION BRANCH----------------------------
         if(inquiryType.value === 'question'){
 
+            // check whether the compulsory fields contain only  white space
+            const visitor_name = document.getElementById('name').value.trim();
+            const messg = messageField.value.trim();
+            // No email, because HTML element type email got trimed automatically when stringified
+
+            if(!visitor_name){
+                showError('Please enter your name to submit the inquiry.');
+                return;
+            }
+
+            if(!messg){
+                showError('The inquiry message can\'not be empty');
+                return;
+            }
+
+           
             // build the object containing the data
             const record={
                 cr301_name : document.getElementById('name').value.trim(),
@@ -196,9 +219,15 @@ document.addEventListener('DOMContentLoaded', function () {
         // -------------ADD EVENT BRANCH----------------
         if(inquiryType.value ==='add-event'){
             
-            // compulsory field
+            // compulsory field. trim first
+            const event_name = eventNameField.value.trim();
+            // in checkValidity(), white space is considered content
+            if(!event_name){
+                showError('Please enter the event name.');
+                return;
+            }
             const record = {
-                cr301_eventname: eventNameField.value.trim()
+                cr301_eventname: name
             } 
 
             // optional fields, if being filled, add into record later
@@ -226,8 +255,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // safety check
                 if(Number.isNaN(cost)){
-                    formStatus.textContent = 'Please enter the cost as number.'
-                    formStatus.style.color = 'red';
+                    showError('Please enter the cost as number.');
                     return;
                 }
 

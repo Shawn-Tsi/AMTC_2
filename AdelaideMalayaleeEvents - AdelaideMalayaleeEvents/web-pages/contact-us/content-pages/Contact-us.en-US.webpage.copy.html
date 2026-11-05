@@ -1,8 +1,13 @@
 <div class="container">
   <h1>Contact Malayalee Events</h1>
   <form id="contactForm" class="contact-form">
-    <div class="field-group"><label for="name">Full Name</label><input type="text" id="name" required="" /></div>
-    <div class="field-group"><label for="email">Email</label><input type="email" id="email" required="" /></div>
+    <div class="field-group">
+      <!--Full name and Email will be automatically filled for registerred users-->
+      <label for="name">Full Name</label>
+      <input type="text" id="name" required="" value="{% if user %}{{ user.fullname | escape }}{% endif %}" />
+    <div class="field-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" required="" value="{% if user %}{{ user.emailaddress1 | escape }}{% endif %}" />
     <div class="field-group">
       <label for="inquiryType">Type</label
       ><select id="inquiryType" required="">
