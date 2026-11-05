@@ -177,6 +177,27 @@ body {
     display: none;
 }
 
+/* Sign-in hint for signed-out visitors (under the Type dropdown).
+   inherit = use the form's font and size, not the site theme's p and a styles. */
+.sign-in-hint {
+    margin: 10px 0 0;
+    padding: 10px 14px;
+    background: #fbf6f0;
+    border-left: 4px solid #a3704a;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #5f4e44;
+}
+
+.sign-in-hint a {
+    font-size: inherit;
+    font-weight: 600;
+    color: #7b4d27;
+    text-decoration: underline;
+}
+
 @media (max-width: 640px) {
     .contact-page {
         padding: 18px 16px 30px;

@@ -26,7 +26,7 @@ function safeAjax(options, onSuccess, onError){
     // assign with the token fetched
     options.headers['__RequestVerificationToken'] = token;
     
-    //build request by the settings 
+    //build request by the settings, and $.ajax send it straight away. 
     const saveRequest = $.ajax(options);
     // saved by the server? yes: call onSuccess(), no: display the message
     saveRequest.done(onSuccess);// 
