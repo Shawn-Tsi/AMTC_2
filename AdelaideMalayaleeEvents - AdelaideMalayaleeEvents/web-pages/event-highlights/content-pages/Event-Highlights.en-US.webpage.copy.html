@@ -11,7 +11,7 @@
 <!--=========Query and Fetch data For Calendar=====================-->
 <!----------On the Server, FetchXML-->
 {% comment %}
-  Query: all ACTIVE events (statecode 0 = Active), oldest date first.
+  Query: all ACTIVE and APPROVED events (statecode 0 = Active, cr301_approved = Yes), oldest date first.
   Then, stores the result as JSON variable "calendarEvents" and used by the script below.
 {% endcomment %}
 
@@ -27,6 +27,7 @@
     <order attribute="cr301_eventdate"></order>
     <filter type="and">
       <condition attribute="statecode" operator="eq" value="0"></condition>
+      <condition attribute="cr301_approved" operator="eq" value="1"></condition>
     </filter>
   </entity>
 </fetch>
