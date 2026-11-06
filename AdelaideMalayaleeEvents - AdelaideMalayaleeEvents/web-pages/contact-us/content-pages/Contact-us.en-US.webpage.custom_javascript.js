@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             const record = {
-                cr301_eventname: name
+                cr301_eventname: event_name
             } 
 
             // optional fields, if being filled, add into record later
