@@ -176,8 +176,9 @@ document.addEventListener('DOMContentLoaded', function () {
         // it contains its type, which element it targets, and methods. 
         event.preventDefault();
 
-        // Guard clause: if any "required" field is empty (or the email is
-        // invalid), show a message and stop here.
+        // Native validation normally stops this handler from running when a
+        // field is empty or an email is malformed. This is a second guard for
+        // programmatic submits; it still uses one generic message.
         if (!contactForm.checkValidity()) {
             showError('Please complete all required fields.');
             return;
@@ -189,7 +190,9 @@ document.addEventListener('DOMContentLoaded', function () {
             // check whether the compulsory fields contain only  white space
             const visitor_name = document.getElementById('name').value.trim();
             const messg = messageField.value.trim();
-            // No email, because HTML element type email got trimed automatically when stringified
+            // Email needs no separate variable here: type="email" strips
+            // leading/trailing whitespace, required rejects an empty value,
+            // and the value is read once, inline, in the record below.
 
             if(!visitor_name){
                 showError('Please enter your name to submit the inquiry.');
@@ -204,9 +207,9 @@ document.addEventListener('DOMContentLoaded', function () {
            
             // build the object containing the data
             const record={
-                cr301_name : document.getElementById('name').value.trim(),
-                cr301_email: document.getElementById('email').value.trim(),
-                cr301_message: messageField.value.trim(),
+                cr301_name : visitor_name,
+                cr301_email: document.getElementById('email').value.trim(), 
+                cr301_message: messg,
                 cr301_enquirytype : 'Question'
             };
             console.log('Enquiry to send:', record);
@@ -227,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             const record = {
-                cr301_eventname: name
+                cr301_eventname: event_name
             } 
 
             // optional fields, if being filled, add into record later
