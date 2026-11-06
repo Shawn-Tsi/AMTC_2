@@ -204,32 +204,32 @@ function buildViewCard(event) {
     const actions = el('div', 'event-actions');
 
     if (tab === 'pending') {
-        actions.appendChild(button('Approve', 'approve', function () {
+        actions.appendChild(button('Approve', 'dash-approve', function () {
             changeEvent(card, id, Object.assign({ cr301_approved: true }, ACTIVE));
         }));
-        actions.appendChild(button('Reject', 'reject', function () {
+        actions.appendChild(button('Reject', 'dash-reject', function () {
             if (confirm('Reject "' + event.cr301_eventname + '"? It will move to Inactive and stay hidden from the public.')) {
                 changeEvent(card, id, Object.assign({ cr301_approved: false }, INACTIVE));
             }
         }));
     }
     if (tab === 'live') {
-        actions.appendChild(button('Deactivate', 'secondary', function () {
+        actions.appendChild(button('Deactivate', 'dash-secondary', function () {
             changeEvent(card, id, INACTIVE);
         }));
     }
     if (tab === 'inactive') {
         // Approved events go back to Live; never-approved ones go back to the approval queue
-        actions.appendChild(button(event.cr301_approved ? 'Activate' : 'Send back to approval', 'secondary', function () {
+        actions.appendChild(button(event.cr301_approved ? 'Activate' : 'Send back to approval', 'dash-secondary', function () {
             changeEvent(card, id, ACTIVE);
         }));
     }
 
-    actions.appendChild(button('Edit', 'edit', function () {
+    actions.appendChild(button('Edit', 'dash-edit', function () {
         editingId = id;
         render();
     }));
-    actions.appendChild(button('Delete', 'delete', function () {
+    actions.appendChild(button('Delete', 'dash-delete', function () {
         if (confirm('Permanently delete "' + event.cr301_eventname + '"? This cannot be undone.')) {
             deleteEvent(card, id);
         }
@@ -279,7 +279,7 @@ function buildEditCard(event) {
     const actions = el('div', 'event-actions');
     const error = el('p', 'event-error');
 
-    actions.appendChild(button('Save', 'approve', function () {
+    actions.appendChild(button('Save', 'dash-approve', function () {
         if (!name.value.trim()) { error.textContent = 'Event name is required.'; return; }
         if (!date.value) { error.textContent = 'Date and time are required.'; return; }
 
@@ -295,7 +295,7 @@ function buildEditCard(event) {
             cr301_venuelocation: venue.value.trim()
         }, true);
     }));
-    actions.appendChild(button('Cancel', 'secondary', function () {
+    actions.appendChild(button('Cancel', 'dash-secondary', function () {
         editingId = null;
         render();
     }));
