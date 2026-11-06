@@ -65,6 +65,7 @@
 }
 
 .admin-container .admin-status {
+    font-size: inherit;
     color: #555;
 }
 
@@ -124,9 +125,12 @@
     font-weight: 600;
 }
 
+/* The site theme makes every <p> large and red - keep descriptions like the other details */
 .admin-container .event-description {
     margin: 8px 0 0;
     white-space: pre-wrap;
+    font-size: inherit;
+    color: inherit;
 }
 
 .admin-container .event-actions {
@@ -182,8 +186,8 @@
     cursor: not-allowed;
 }
 
-.admin-container .approve   { background-color: #2e7d32; color: white; }
-.admin-container .reject    { background-color: #c62828; color: white; }
-.admin-container .edit      { background-color: #1565c0; color: white; }
-.admin-container .secondary { background-color: #e0e0e0; color: #222; }
-.admin-container .delete    { background-color: white; color: #c62828; border: 1px solid #c62828; }
+.admin-container .admin-btn.dash-approve   { background-color: #2e7d32; color: white; }
+.admin-container .admin-btn.dash-reject    { background-color: #c62828; color: white; }
+.admin-container .admin-btn.dash-edit      { background-color: #1565c0; color: white; }
+.admin-container .admin-btn.dash-secondary { background-color: #e0e0e0; color: #222; }
+.admin-container .admin-btn.dash-delete    { background-color: white; color: #c62828; border: 1px solid #c62828; }
