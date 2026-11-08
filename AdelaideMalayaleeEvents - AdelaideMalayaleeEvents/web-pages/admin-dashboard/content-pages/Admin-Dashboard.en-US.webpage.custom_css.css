@@ -1,82 +1,193 @@
+/* Everything is scoped to .admin-container so the site header/menu keep their own styles */
+
 .admin-container {
     max-width: 1000px;
     margin: auto;
     padding: 20px;
 }
 
-h1 {
+.admin-container h1 {
     text-align: center;
 }
 
-.event-list {
-    margin-top: 20px;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 10px;
+/* ---------- Tabs ---------- */
+.admin-container .admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 2px solid #ddd;
+    margin-top: 10px;
 }
 
-.event-card {
+.admin-container .admin-tab {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    padding: 10px 14px;
+    font-weight: 600;
+    color: #555;
+    cursor: pointer;
+}
+
+.admin-container .admin-tab.is-active {
+    border-bottom-color: #1565c0;
+    color: #1565c0;
+}
+
+.admin-container .admin-count {
+    display: inline-block;
+    min-width: 22px;
+    padding: 1px 7px;
+    margin-left: 4px;
+    border-radius: 11px;
+    background-color: #eee;
+    font-size: 12px;
+    text-align: center;
+}
+
+.admin-container .admin-tab.is-active .admin-count {
+    background-color: #1565c0;
+    color: white;
+}
+
+/* ---------- Search + status ---------- */
+.admin-container .admin-toolbar {
+    margin: 15px 0;
+}
+
+.admin-container #admin-search {
+    width: 100%;
+    max-width: 360px;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.admin-container .admin-status {
+    font-size: inherit;
+    color: #555;
+}
+
+.admin-container .admin-status.is-error {
+    color: #c62828;
+}
+
+/* ---------- Event cards ---------- */
+.admin-container .event-list {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.admin-container .event-list:empty {
+    display: none;
+}
+
+.admin-container .event-card {
     padding: 15px;
     border-bottom: 1px solid #ccc;
     background-color: #fafafa;
 }
 
-.event-card:last-child {
+.admin-container .event-card:last-child {
     border-bottom: none;
 }
 
-.event-title {
+.admin-container .event-card.is-busy {
+    opacity: 0.6;
+}
+
+.admin-container .event-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.admin-container .event-title {
     font-size: 18px;
-    font-weight: bold;
 }
 
-.event-actions {
-    margin-top: 10px;
+.admin-container .event-badge {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
 }
 
-.edit-controls {
-    margin-top: 10px;
+.admin-container .badge-pending  { background-color: #fff3e0; color: #e65100; }
+.admin-container .badge-live     { background-color: #e8f5e9; color: #2e7d32; }
+.admin-container .badge-inactive { background-color: #eeeeee; color: #555; }
+
+.admin-container .event-detail-label {
+    font-weight: 600;
 }
 
-button {
+/* The site theme makes every <p> large and red - keep descriptions like the other details */
+.admin-container .event-description {
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    font-size: inherit;
+    color: inherit;
+}
+
+.admin-container .event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.admin-container .event-error {
+    color: #c62828;
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+.admin-container .event-error:empty {
+    display: none;
+}
+
+/* ---------- Edit form ---------- */
+.admin-container .edit-field {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.admin-container .edit-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.admin-container .edit-field input,
+.admin-container .edit-field textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.admin-container .edit-field textarea {
+    min-height: 80px;
+}
+
+/* ---------- Buttons ---------- */
+.admin-container .admin-btn {
     padding: 8px 14px;
-    margin-right: 10px;
     border: none;
     border-radius: 6px;
     cursor: pointer;
 }
 
-.edit {
-    background-color: #1565c0;
-    color: white;
+.admin-container .admin-btn:disabled {
+    cursor: not-allowed;
 }
 
-.approve {
-    background-color: #2e7d32;
-    color: white;
-}
-
-.reject {
-    background-color: #c62828;
-    color: white;
-}
-.error {
-    color: red;
-    font-size: 12px;
-    margin-bottom: 5px;
-}
-
-.spinner {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    border: 2px solid #ccc;
-    border-top: 2px solid #333;
-    border-radius: 50%;
-    animation: spin 0.6s linear infinite;
-    margin-left: 6px;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
+.admin-container .admin-btn.dash-approve   { background-color: #2e7d32; color: white; }
+.admin-container .admin-btn.dash-reject    { background-color: #c62828; color: white; }
+.admin-container .admin-btn.dash-edit      { background-color: #1565c0; color: white; }
+.admin-container .admin-btn.dash-secondary { background-color: #e0e0e0; color: #222; }
+.admin-container .admin-btn.dash-delete    { background-color: white; color: #c62828; border: 1px solid #c62828; }

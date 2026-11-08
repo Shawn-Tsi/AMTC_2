@@ -3,95 +3,28 @@
   <h1>Admin Dashboard</h1>
 
   <h2>Events</h2>
-  <div class="event-list">
 
-    {% fetchxml events %}
-      <fetch top="50">
-        <entity name="cr301_eventslist">
-          <all-attributes />
-        </entity>
-      </fetch>
-    {% endfetchxml %}
-
-    {% if events.results.entities.size > 0 %}
-      {% for event in events.results.entities %}
-
-        <div class="event-card">
-
-          <!-- VIEW -->
-          <div id="view-{{ event.cr301_eventslistid }}">
-
-            <strong>{{ event.cr301_eventname }}</strong>
-
-            <div>Date:
-              {{ event.cr301_eventdate | date: "dd-MM-yyyy hh:mm tt" }}
-            </div>
-
-            <div>Category:
-              {{ event.cr301_category }}
-            </div>
-
-            <div>Description:
-              {{ event.cr301_eventdescription }}
-            </div>
-
-            <div>Cost: $
-              {{ event.cr301_eventticketcost }}
-            </div>
-
-            <div>Location:
-              {{ event.cr301_venuelocation }}
-            </div>
-
-            <div>Status:
-              {{ event.statecode }}
-            </div>
-
-            <button onclick="showEdit('{{ event.cr301_eventslistid }}')">Edit</button>
-          </div>
-
-
-          <!-- EDIT -->
-          <div id="edit-{{ event.cr301_eventslistid }}" style="display:none;">
-
-            <input data-field="cr301_eventname" value="{{ event.cr301_eventname }}" />
-
-            <input type="datetime-local"
-                  data-field="cr301_eventdate"
-                  value="{{ event.cr301_eventdate | date: "yyyy-MM-ddTHH:mm" }}" />
-
-            <input data-field="cr301_category" value="{{ event.cr301_category }}" />
-
-            <textarea data-field="cr301_eventdescription">{{ event.cr301_eventdescription }}</textarea>
-
-            <input type="number" data-field="cr301_eventticketcost"
-                  value="{{ event.cr301_eventticketcost }}" />
-
-            <input data-field="cr301_venuelocation"
-                  value="{{ event.cr301_venuelocation }}" />
-
-            <select data-field="statecode">
-              <option value="0">Active</option>
-              <option value="1">Inactive</option>
-            </select>
-
-            <br><br>
-
-            <button id="btn-{{ event.cr301_eventslistid }}"
-                    onclick="updateEvent('{{ event.cr301_eventslistid }}')">
-                Save
-            </button>
-
-            <button onclick="cancelEdit('{{ event.cr301_eventslistid }}')">
-                Cancel
-            </button>
-
-          </div>
-
-        </div>
-
-      {% endfor %}
-    {% endif %}
-
+  <!-- Tabs: which group of events to show. Counts are filled in by the script. -->
+  <div class="admin-tabs" role="tablist">
+    <button type="button" class="admin-tab is-active" data-tab="pending" role="tab">
+      Awaiting approval <span class="admin-count" id="count-pending">0</span>
+    </button>
+    <button type="button" class="admin-tab" data-tab="live" role="tab">
+      Live <span class="admin-count" id="count-live">0</span>
+    </button>
+    <button type="button" class="admin-tab" data-tab="inactive" role="tab">
+      Inactive <span class="admin-count" id="count-inactive">0</span>
+    </button>
   </div>
+
+  <div class="admin-toolbar">
+    <input type="search" id="admin-search" placeholder="Search by event name" aria-label="Search by event name" />
+  </div>
+
+  <!-- Loading / error / empty messages -->
+  <p id="admin-status" class="admin-status" role="status">Loading events...</p>
+
+  <!-- Event cards are built here by the script (Custom JavaScript) -->
+  <div id="admin-event-list" class="event-list"></div>
+
 </div>

@@ -453,6 +453,7 @@ function loadCategories(){
             '<order attribute="cr301_category" />' +
             '<filter type="and">' +
               '<condition attribute="statecode" operator="eq" value="0" />' +
+              '<condition attribute="cr301_approved" operator="eq" value="1" />' +
               '<condition attribute="cr301_category" operator="not-null" />' +
             '</filter>' +
           '</entity>' +
@@ -516,9 +517,11 @@ function buildGalleryFetchXml() {
     // sort: look it up in GALLERY_SORTS 
     const orderXml = getSortOrderXML(sort);
 
-    // conditions: always Active (past and upcoming); the rest only when chosen
+    // conditions: always Active and approved (past and upcoming); the rest only when chosen
     let conditionsXml =
-        '<condition attribute="statecode" operator="eq" value="0" />';
+        '<condition attribute="statecode" operator="eq" value="0" />' +
+        '<condition attribute="cr301_approved" operator="eq" value="1" />'+
+        '<condition attribute="cr301_eventdate" operator="not-null" />';
     if (category !== '') {
       conditionsXml = conditionsXml + '<condition attribute="cr301_category" operator="eq" value="' + xmlEscape(category) + '" />';
     }
