@@ -520,7 +520,8 @@ function buildGalleryFetchXml() {
     // conditions: always Active and approved (past and upcoming); the rest only when chosen
     let conditionsXml =
         '<condition attribute="statecode" operator="eq" value="0" />' +
-        '<condition attribute="cr301_approved" operator="eq" value="1" />';
+        '<condition attribute="cr301_approved" operator="eq" value="1" />' +
+        '<condition attribute="cr301_eventdate" operator="not-null" />';
     if (category !== '') {
       conditionsXml = conditionsXml + '<condition attribute="cr301_category" operator="eq" value="' + xmlEscape(category) + '" />';
     }
