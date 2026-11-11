@@ -103,10 +103,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // url_in: /_api/ + entity set name
     // record: {logical column name: value,}
     function saveRecord(url_in,record,success_txt){
-
-       
-        
-        
         // when the save was successful
         // onSuccess() in safeAjax definition
         function onSaved(){
@@ -141,8 +137,6 @@ document.addEventListener('DOMContentLoaded', function () {
             contentType:'application/json',
             data:JSON.stringify(record)
         };
-
-
         // display sending status
         formStatus.textContent = 'Sending...';
         formStatus.style.color='';
@@ -156,7 +150,11 @@ document.addEventListener('DOMContentLoaded', function () {
             formStatus.textContent = 'Sorry, your message cannot be sent';
             submitBtn.disabled = false;
         }
+    }
 
+    // helper 4: detect the first required field that is empty or invalid
+    function findFirstInvalid(){
+        
     }
 
     
