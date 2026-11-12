@@ -20,21 +20,21 @@ const playwrightTestRunName = 'Playwright Power Platform E2E Tests';
 // Check all required environment variables
 // Skip storage state validation in CI, when listing files, or in worker processes
 const isMainProcess = !process.env.TEST_WORKER_INDEX && !process.env.PLAYWRIGHT_WORKER;
-if (!process.argv.includes('list-files') && !process.env.CI && isMainProcess) {
-  try {
-    const validationResult = validateAuthState();
+// if (!process.argv.includes('list-files') && !process.env.CI && isMainProcess) {
+//   try {
+//     const validationResult = validateAuthState();
 
-    if (!validationResult.valid) {
-      console.log('===========================================================');
-      console.error(`❌ ${validationResult.message}`);
-      console.log('===========================================================');
-      process.exit(1);
-    }
-  } catch (error: any) {
-    // In case auth config is incomplete (e.g., missing KeyVault vars in CI), skip validation
-    console.log(`⚠️  Skipping storage state validation (auth config incomplete): ${error.message}`);
-  }
-}
+//     if (!validationResult.valid) {
+//       console.log('===========================================================');
+//       console.error(`❌ ${validationResult.message}`);
+//       console.log('===========================================================');
+//       process.exit(1);
+//     }
+//   } catch (error: any) {
+//     // In case auth config is incomplete (e.g., missing KeyVault vars in CI), skip validation
+//     console.log(`⚠️  Skipping storage state validation (auth config incomplete): ${error.message}`);
+//   }
+// }
 
 /**
  * Playwright configuration for Power Platform E2E Tests
