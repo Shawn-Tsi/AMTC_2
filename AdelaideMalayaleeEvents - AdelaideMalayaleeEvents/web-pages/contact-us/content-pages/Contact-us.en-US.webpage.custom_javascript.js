@@ -153,11 +153,38 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // helper 4: detect the first required field that is empty or invalid
-    function findFirstInvalid(){
-        
+    function findFirstInvalid(form){
+        // check the fields
+        const fields = form.querySelectorAll('input, select, textarea');
+        for(let i = 0; i< fields.length; i++){
+            if(!fields[i].checkValidity()){
+                return fields[i];
+            }
+        }
+        // every field is OK
+        return null;
     }
 
-    
+    // helper 5: paired with helper 4, takes in the problematic field, and display a tailored message
+    function messageFor(field){
+        // check 1: Is the field an invalid email address?
+        if(field.type === 'email' && field.value.trim()!==''){
+            return 'Email address invalid, valid format: name@example.com';
+        }
+        // get the label with "for" attribute containing this field's id
+        const label = document.querySelector('label[for="' + field.id + '"]');
+        let name = field.id;
+        // check 2: the label exists, overwrite the "name", if not, "name" stays field.id
+        if(label){
+            name = label.textContent.trim();
+        }
+        // check 3: Is the field an unselected option?
+        if(field.tagName === 'SELECT'){
+            return 'Please select a ' + name +'.';
+        }
+        // finally, display the message for field that isn't a drop down menu.
+        return 'Please fill in '+ name +'.';
+    }
     //====================END of the Helper Section=====================
 
     // =================2-3: the code which does the actual work=================
@@ -174,11 +201,12 @@ document.addEventListener('DOMContentLoaded', function () {
         // it contains its type, which element it targets, and methods. 
         event.preventDefault();
 
-        // Native validation normally stops this handler from running when a
-        // field is empty or an email is malformed. This is a second guard for
-        // programmatic submits; it still uses one generic message.
-        if (!contactForm.checkValidity()) {
-            showError('Please complete all required fields.');
+        // find the first wrong field, display the message containing the exact field name
+        const badField = findFirstInvalid(contactForm);
+        if (badField) {
+            showError(messageFor(badField));
+            // put the cursor there
+            badField.focus();
             return;
         }
 
@@ -198,7 +226,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             if(!messg){
-                showError('The inquiry message can\'not be empty');
+                showError('Please enter your message.');
                 return;
             }
 
