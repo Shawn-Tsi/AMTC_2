@@ -185,6 +185,22 @@ document.addEventListener('DOMContentLoaded', function () {
         // finally, display the message for field that isn't a drop down menu.
         return 'Please fill in '+ name +'.';
     }
+    
+    // helper 6: standardise the month and day number into two char string
+    function pad2(n){
+        if (n < 10){
+            return '0' + n;
+        }
+        return '' + n;
+    }
+
+    // helper 7: paired with helper 6, read time from the computer, convert into "YYYY-MM-DDTHH:MM"
+    function nowAsLocalText(){
+        const now = new Date();
+        return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + 'T' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    }
+
+
     //====================END of the Helper Section=====================
 
     // =================2-3: the code which does the actual work=================
