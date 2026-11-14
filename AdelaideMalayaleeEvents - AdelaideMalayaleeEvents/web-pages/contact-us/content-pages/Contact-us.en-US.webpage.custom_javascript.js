@@ -119,11 +119,22 @@ document.addEventListener('DOMContentLoaded', function () {
             // xhr: object holding status code and responseText from server
             console.error('Save failed: ', xhr.status, xhr.responseText);
             // display to the user
-            if(xhr.status === 401 || xhr.status === 403){
-                // for those try to add event by console
-                showError('Please sign in to add an event.');
+            if(xhr.status === 400){
+                // 400: the server refuses the value, too long, wrong type
+                showError('Some inputs were not accepted. Please check each field and try again.');
+            }else if(xhr.status === 401 || xhr.status === 403){
+                // no permission token, not signed in, including console trick
+                if(inquiryType.value === 'add-event'){
+                    showError('Please sign in to add an event.');
+                }else{
+                    showError('Sorry, communication failed, please refresh the page and try again');
+                }
+            } else if(!xhr.status){
+                // 0 or undefined: offline, or code crash before sending
+                showError('We could not reach the server. Please check your connection and try again.');
             }else{
-                showError('Sorry, communication failed');
+                // 500: server problem
+                showError('Sorry, the server had a problem. Please try again later.');
             }
 
             // recover the submission button 
