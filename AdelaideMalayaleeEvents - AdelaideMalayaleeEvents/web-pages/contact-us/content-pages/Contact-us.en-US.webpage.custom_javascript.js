@@ -201,6 +201,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
+
     //====================END of the Helper Section=====================
 
     // =================2-3: the code which does the actual work=================
@@ -283,11 +284,23 @@ document.addEventListener('DOMContentLoaded', function () {
             const detailsValue = document.getElementById('eventDetails').value.trim();
             const venueValue = document.getElementById('eventVenue').value.trim();
 
-            // convert and add into record if exist
-            if(dateValue){
-                // add second and Z so that web API can accept
-                record.cr301_eventdate = dateValue + ':00Z';
+            // Event date is required
+            if(!dateValue){
+                showError('Please choose the event date and time');
+                document.getElementById('eventDate').focus();
+                return;
             }
+
+            // standardised dates are "YYYY-MM-DDTHH:MM" string, compare the text directly
+            if(dateValue<nowAsLocalText()){
+                // can't choose the time in the past
+                showError('The event date is in the past. Please choose a future date.');
+                document.getElementById('eventDate').focus();
+                return;
+            }
+
+            // add ':00Z' so WebAPI can accept
+            record.cr301_eventdate = dateValue + ':00Z';
 
             if(venueValue) {
                 // add venue into record
@@ -298,9 +311,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 // convert into number
                 const cost = Number(costValue);
 
-                // safety check
-                if(Number.isNaN(cost)){
-                    showError('Please enter the cost as number.');
+                 // Number.isFinite is false for NaN (from "abc") and for Infinity
+                if(!Number.isFinite(cost) || cost < 0 || cost > 1000){
+                    showError('Please enter the cost as a number from 0 to 1000. Use 0 for a free event.');
+                    document.getElementById('eventCost').focus();
                     return;
                 }
 
