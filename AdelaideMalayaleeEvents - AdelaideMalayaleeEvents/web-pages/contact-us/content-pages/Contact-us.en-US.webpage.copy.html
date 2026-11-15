@@ -2,7 +2,7 @@
   <h1>Contact Malayalee Events</h1>
   <!--"novalidate" stops the browser's own pop-ups when necessary fields are empty, 
   and let the JS code run-->
-  <form id="contactForm" class="contact-form"" novalidate>
+  <form id="contactForm" class="contact-form" novalidate>
     <div class="field-group">
       <!-- Full Name and Email are prefilled for signed-in users. readonly is convenience, not security. -->
       <label for="name">Full Name</label>
@@ -49,8 +49,8 @@
         <input type="text" id="eventCost" inputmode="decimal" maxlength="10" />
       </div>
       <div class="field-group">
-         <label for="eventLink">Event Link</label>
-         <input type="url" id="eventLink" maxlength="500" placeholder="https://..." />
+        <label for="eventTicketLink">Ticket Link (optional)</label>
+        <input type="text" id="eventTicketLink" inputmode="url" maxlength="500" placeholder="https://www.eventbrite.com.au/e/..." />
       </div>
       <div class="field-group">
         <label for="eventDetails">Details</label>

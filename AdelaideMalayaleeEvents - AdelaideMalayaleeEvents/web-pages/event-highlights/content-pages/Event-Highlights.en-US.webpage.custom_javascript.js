@@ -15,6 +15,62 @@ var events = (window.eventsData || [])
 // Adds a leading zero: pad(5) -> "05"
 function pad(n) { return n.toString().padStart(2, "0"); }
 
+// ===== TICKET LINK =====
+// Ticketing sites we link to. A link to any other site is never shown.
+// KEEP THIS LIST THE SAME in Contact Us and Admin Dashboard.
+// Subdomains count too: "www.eventbrite.com.au" matches "eventbrite.com.au".
+const TICKET_SITES = [
+  "eventbrite.com", "eventbrite.com.au",
+  "trybooking.com",
+  "humanitix.com",
+  "ticketek.com.au",
+  "ticketmaster.com.au",
+  "moshtix.com.au",
+  "oztix.com.au",
+  "eventfinda.com.au"
+];
+
+// Returns the safe, normalised link, or null if it must not be shown.
+// This check runs on every page view, so even a link that got into the database
+// some other way (e.g. a direct Web API call) is never displayed.
+function safeTicketUrl(url) {
+  if (typeof url !== "string") return null;
+  url = url.trim();
+  // plain ASCII only, no spaces or backslashes: blocks hidden characters, look-alike letters and parser tricks
+  if (!url || url.length > 500 || !/^[\x21-\x5b\x5d-\x7e]+$/.test(url)) return null;
+  let parsed;
+  try { parsed = new URL(url); } catch (e) { return null; }
+  if (parsed.protocol !== "https:") return null;              // no http:, javascript:, data: ...
+  if (parsed.username || parsed.password) return null;        // no "https://eventbrite.com@evil.com" tricks
+  if (parsed.port) return null;                               // no unusual ports
+  const host = parsed.hostname.toLowerCase();
+  const allowed = TICKET_SITES.some(function (site) {
+    return host === site || host.endsWith("." + site);
+  });
+  return allowed ? parsed.href : null;
+}
+
+// Builds a "Get tickets" link to the event's ticketing site,
+// or returns null when the event has no safe link.
+function makeTicketLink(url) {
+  if (!url) return null;
+  // The calendar data comes through Liquid's escape filter, which turns & into &amp;.
+  // A textarea decodes those entities back into the real URL.
+  const decoder = document.createElement("textarea");
+  decoder.innerHTML = url;
+  const clean = safeTicketUrl(decoder.value);
+  if (!clean) return null;
+
+  const link = document.createElement("a");
+  link.href = clean;
+  link.target = "_blank";                  // open the ticketing site in a new tab
+  link.rel = "noopener noreferrer";        // the ticketing site can't control this page
+  link.className = "ticket-btn";
+  link.textContent = "Get tickets";
+  link.onclick = function (e) { e.stopPropagation(); };   // don't trigger the card's own click
+  return link;
+}
+
 // Turns a Date into "yyyy-MM-dd" text (not used at the moment)
 function dateKey(d) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -208,7 +264,6 @@ function renderEvents() {
   filtered.forEach(e => {
     const div = document.createElement("div");
 
-    // The Buy button is a placeholder: it only shows an alert for now
     div.innerHTML = `
       <h4>${e.name}</h4>
       <p><strong>Date:</strong> ${new Date(e.date).toLocaleDateString()}</p>
@@ -216,8 +271,11 @@ function renderEvents() {
       <p><strong>Venue:</strong> ${e.venue}</p>
       <p><strong>Category:</strong> ${e.category}</p>
       <p><strong>Price:</strong> $${e.price}</p>
-      <button onclick="alert('Ticket for ${e.name}')">Buy</button>
     `;
+
+    // "Get tickets" goes to the event's ticketing site; events without a link get no button
+    const ticketLink = makeTicketLink(e.ticketUrl);
+    if (ticketLink) div.appendChild(ticketLink);
 
     div.style.border = "1px solid #ddd";
     div.style.padding = "10px";
@@ -547,6 +605,7 @@ function buildGalleryFetchXml() {
                '<attribute name="cr301_category" />' +
                '<attribute name="cr301_eventticketcost" />' +
                '<attribute name="cr301_venuelocation" />' +
+               '<attribute name="cr301_eventlink" />' +
                orderXml +
                '<filter type="and">' + conditionsXml + '</filter>' +
              '</entity>' +
@@ -619,6 +678,9 @@ function makeGalleryCard(row) {
 
   const price = addGalleryText(card, 'div', '$' + (row.cr301_eventticketcost || 0));
   price.className = 'event-price';
+
+  const ticketLink = makeTicketLink(row.cr301_eventlink);
+  if (ticketLink) card.appendChild(ticketLink);
 
   return card;
 }
