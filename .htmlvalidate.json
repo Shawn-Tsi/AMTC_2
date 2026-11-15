@@ -3,6 +3,7 @@
   "rules": {
     "element-name": "off",
     "no-self-closing": "off",
-    "no-inline-style": "off"
+    "no-inline-style": "off",
+    "void-style": "off"
   }
 }
