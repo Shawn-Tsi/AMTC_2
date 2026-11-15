@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // display to the user
             if(xhr.status === 400){
                 // 400: the server refuses the value, too long, wrong type
+                // maxlength only limits typing, input such as "'a'.repeat(3000);" will reach the server
                 showError('Some inputs were not accepted. Please check each field and try again.');
             }else if(xhr.status === 401 || xhr.status === 403){
                 // no permission token, not signed in, including console trick
