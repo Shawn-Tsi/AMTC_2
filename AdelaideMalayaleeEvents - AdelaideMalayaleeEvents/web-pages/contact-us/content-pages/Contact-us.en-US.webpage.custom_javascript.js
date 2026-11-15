@@ -4,6 +4,38 @@
 
 
 // Part 1: HELPER that does not depend on page element
+
+// Ticketing sites organisers may link to. Any other site is refused.
+// KEEP THIS LIST THE SAME in Event Highlights and Admin Dashboard.
+// Subdomains count too: "www.eventbrite.com.au" matches "eventbrite.com.au".
+const TICKET_SITES = [
+    'eventbrite.com', 'eventbrite.com.au',
+    'trybooking.com',
+    'humanitix.com',
+    'ticketek.com.au',
+    'ticketmaster.com.au',
+    'moshtix.com.au',
+    'oztix.com.au',
+    'eventfinda.com.au'
+];
+
+// Returns the safe, normalised ticket link, or null if it is not allowed.
+function safeTicketUrl(url){
+    if (typeof url !== 'string') return null;
+    url = url.trim();
+    // plain ASCII only, no spaces or backslashes: blocks hidden characters, look-alike letters and parser tricks
+    if (!url || url.length > 500 || !/^[\x21-\x5b\x5d-\x7e]+$/.test(url)) return null;
+    let parsed;
+    try { parsed = new URL(url); } catch (e) { return null; }
+    if (parsed.protocol !== 'https:') return null;              // no http:, javascript:, data: ...
+    if (parsed.username || parsed.password) return null;        // no "https://eventbrite.com@evil.com" tricks
+    if (parsed.port) return null;                               // no unusual ports
+    const host = parsed.hostname.toLowerCase();
+    const allowed = TICKET_SITES.some(function (site) {
+        return host === site || host.endsWith('.' + site);
+    });
+    return allowed ? parsed.href : null;
+}
 // safeAjax helper fetches anti-fogery token that Power Page demands
 // then calls $. ajax, which is from jQuery sending WebAPI requests
 function safeAjax(options, onSuccess, onError){
@@ -295,6 +327,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const costValue = document.getElementById('eventCost').value.trim();
             const detailsValue = document.getElementById('eventDetails').value.trim();
             const venueValue = document.getElementById('eventVenue').value.trim();
+            const ticketLinkValue = document.getElementById('eventTicketLink').value.trim();
 
             // Event date is required
             if(!dateValue){
@@ -336,6 +369,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if(detailsValue){
                 record.cr301_eventdescription = detailsValue;
+            }
+
+            // ticket link: optional, but must be an https:// link to a known ticketing site
+            if(ticketLinkValue){
+                const safeLink = safeTicketUrl(ticketLinkValue);
+                if(!safeLink){
+                    showError('The ticket link must start with https:// and be on one of these sites: ' + TICKET_SITES.join(', ') + '.');
+                    document.getElementById('eventTicketLink').focus();
+                    return;
+                }
+                record.cr301_eventlink = safeLink;
             }
             console.log('Event to send: ', record);
             // save and send

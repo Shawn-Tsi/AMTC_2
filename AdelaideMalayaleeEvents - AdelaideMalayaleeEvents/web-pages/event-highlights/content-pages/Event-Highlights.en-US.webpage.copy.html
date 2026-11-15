@@ -24,6 +24,7 @@
     <attribute name="cr301_category"></attribute>
     <attribute name="cr301_eventticketcost"></attribute>
     <attribute name="cr301_venuelocation"></attribute>
+    <attribute name="cr301_eventlink"></attribute>
     <order attribute="cr301_eventdate"></order>
     <filter type="and">
       <condition attribute="statecode" operator="eq" value="0"></condition>
@@ -44,7 +45,8 @@
       "price": {{ event.cr301_eventticketcost | default: 0 }},
       "category": "{{ event.cr301_category | default: 'General' }}",
       "time": "{{ event.cr301_eventdate | date: 'hh:mm tt' }}",
-      "venue": "{{ event.cr301_venuelocation | default: 'N/A' }}"
+      "venue": "{{ event.cr301_venuelocation | default: 'N/A' }}",
+      "ticketUrl": "{{ event.cr301_eventlink | default: '' | escape }}"
     }{% unless forloop.last %},{% endunless %}
     {% endfor %}
   ]`);
