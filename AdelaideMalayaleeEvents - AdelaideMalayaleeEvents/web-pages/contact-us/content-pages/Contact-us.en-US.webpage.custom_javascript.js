@@ -215,6 +215,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if(field.type === 'email' && field.value.trim()!==''){
             return 'Email address invalid, valid format: name@example.com';
         }
+        // check 1b: Is the field an invalid web link?
+        if(field.type === 'url' && field.value.trim()!==''){
+            return 'Link invalid, it must start with https://';
+        }
         // get the label with "for" attribute containing this field's id
         const label = document.querySelector('label[for="' + field.id + '"]');
         let name = field.id;
