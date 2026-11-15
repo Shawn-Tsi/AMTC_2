@@ -121,6 +121,10 @@ function render() {
 
     const list = document.getElementById('admin-event-list');
     list.innerHTML = '';
+    // Studio's design view can bake "display: none" into the list's inline style
+    // (it copies the CSS .event-list:empty rule). Clear it so the cards can show;
+    // the stylesheet still hides the list while it is empty.
+    list.style.removeProperty('display');
 
     if (shown.length === 0) {
         setStatus(search ? 'No events match your search.' : emptyMessage(currentTab));
