@@ -8,7 +8,7 @@
 - adx_name: Webapi/cr301_eventslist/fields
   adx_sitesettingid: 0ca5adcd-1358-f111-bec7-6045bd4017cc
   adx_source: 0
-  adx_value: cr301_eventname,cr301_eventdate,cr301_eventdescription,cr301_category,cr301_eventticketcost,cr301_venuelocation,statecode,statuscode,cr301_approved
+  adx_value: cr301_eventname,cr301_eventdate,cr301_eventdescription,cr301_category,cr301_eventticketcost,cr301_venuelocation,statecode,statuscode,cr301_approved,cr301_eventlink
 - adx_description: 'The amount of time the Authentication/LoginThrottling/MaxInvaildAttemptsFromIPAddress are to be within before the IP address has to wait Authentication/LoginThrottling/IpAddressTimeoutTimeSpan. Default: 00:05:00 (5 mins)'
   adx_name: Authentication/LoginThrottling/MaxAttemptsTimeLimitTimeSpan
   adx_sitesettingid: 0d3f1f41-7fec-413e-b849-0a45a3cc4ca8
