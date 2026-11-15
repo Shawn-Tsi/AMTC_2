@@ -183,6 +183,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if(field.type === 'email' && field.value.trim()!==''){
             return 'Email address invalid, valid format: name@example.com';
         }
+        // check 1b: Is the field an invalid web link?
+        if(field.type === 'url' && field.value.trim()!==''){
+            return 'Link invalid, it must start with https://';
+        }
         // get the label with "for" attribute containing this field's id
         const label = document.querySelector('label[for="' + field.id + '"]');
         let name = field.id;
@@ -295,7 +299,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const costValue = document.getElementById('eventCost').value.trim();
             const detailsValue = document.getElementById('eventDetails').value.trim();
             const venueValue = document.getElementById('eventVenue').value.trim();
-
+            const linkValue = document.getElementById('eventLink').value.trim();
             // Event date is required
             if(!dateValue){
                 showError('Please choose the event date and time');
@@ -337,6 +341,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if(detailsValue){
                 record.cr301_eventdescription = detailsValue;
             }
+
+            if(linkValue){
+                record.cr301_eventlink = linkValue;
+            }
+
             console.log('Event to send: ', record);
             // save and send
             saveRecord('/_api/cr301_eventslists',record, 'Thank you! The event has been submitted');
