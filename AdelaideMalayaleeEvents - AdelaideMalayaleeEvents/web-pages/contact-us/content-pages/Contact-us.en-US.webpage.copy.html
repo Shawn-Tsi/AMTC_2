@@ -2,7 +2,7 @@
   <h1>Contact Malayalee Events</h1>
   <!--"novalidate" stops the browser's own pop-ups when necessary fields are empty, 
   and let the JS code run-->
-  <form id="contactForm" class="contactqform" novalidate>
+  <form id="contactForm" class="contact-form"" novalidate>
     <div class="field-group">
       <!-- Full Name and Email are prefilled for signed-in users. readonly is convenience, not security. -->
       <label for="name">Full Name</label>
@@ -13,7 +13,7 @@
     </div>
     <div class="field-group">
       <label for="email">Email</label>
-      <input type="email" id="email" required="" value="{% if user %}{{ user.emailaddress1 | escape }}{% endif %}" 
+      <input type="email" id="email" required="" maxlength="100" value="{% if user %}{{ user.emailaddress1 | escape }}{% endif %}" 
       {% if user and user.emailaddress1 != blank %}readonly{% endif %} />
     </div>
     <div class="field-group">
@@ -57,7 +57,12 @@
         <textarea id="eventDetails" maxlength="2000"></textarea>
       </div>
     </div>
-    <div id="messageGroup" class="field-group"><label for="user_message"><span style="font-weight: normal;">Message</span></label><textarea id="user_message" required=""></textarea></div>
+    <div id="messageGroup" class="field-group">
+      <label for="user_message">
+        <span style="font-weight: normal;">Message</span>
+      </label>
+      <textarea id="user_message" required="" maxlength="2000"></textarea>
+    </div>
     <button id="submit_btn" type="submit">Submit</button>
     <div id="formStatus"></div>
   </form>
