@@ -53,6 +53,12 @@
         <input type="text" id="eventTicketLink" inputmode="url" maxlength="500" placeholder="https://www.eventbrite.com.au/e/..." />
       </div>
       <div class="field-group">
+        <label for="eventFlyer">Flyer (JPG or PNG, up to 5 MB)</label>
+        <!--accept only filters what the file picker shows first. 
+        A person can still choose another file, so the JavaScript checks the type and size again.-->
+        <input type="file" id="eventFlyer" accept="image/jpeg, image/png" />
+      </div>
+      <div class="field-group">
         <label for="eventDetails">Details</label>
         <textarea id="eventDetails" maxlength="2000"></textarea>
       </div>
