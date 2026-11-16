@@ -215,10 +215,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if(field.type === 'email' && field.value.trim()!==''){
             return 'Email address invalid, valid format: name@example.com';
         }
-        // check 1b: Is the field an invalid web link?
-        if(field.type === 'url' && field.value.trim()!==''){
-            return 'Link invalid, it must start with https://';
-        }
+        
         // get the label with "for" attribute containing this field's id
         const label = document.querySelector('label[for="' + field.id + '"]');
         let name = field.id;
@@ -248,6 +245,16 @@ document.addEventListener('DOMContentLoaded', function () {
         return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + 'T' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
     }
 
+    // helper 8: Check the type and the size of the flyer files
+    function flyerCheck(file){
+        if(file.type !== 'image/jpeg' && file.type !== 'image/png'){
+            return 'The flyer must be a JPG or PNG image.';
+        }
+        if(file.size > 5 * 1024 * 1024){
+            return 'The flyer must be 5 MB or smaller.';
+        }
+        return '';
+    }
 
 
     //====================END of the Helper Section=====================
@@ -332,6 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const detailsValue = document.getElementById('eventDetails').value.trim();
             const venueValue = document.getElementById('eventVenue').value.trim();
             const ticketLinkValue = document.getElementById('eventTicketLink').value.trim();
+            const flyerInput = document.getElementById('eventFlyer');
 
             // Event date is required
             if(!dateValue){
@@ -385,9 +393,39 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 record.cr301_eventlink = safeLink;
             }
-            console.log('Event to send: ', record);
-            // save and send
-            saveRecord('/_api/cr301_eventslists',record, 'Thank you! The event has been submitted');
+
+            // flyer image: optional
+            // if no flyer, all information has been gathered
+            if(flyerInput.files.length === 0){
+                console.log('Event to send: ', record);
+                saveRecord('/_api/cr301_eventslists',record, 'Thank you! The event has been submitted');
+                return;
+            }
+            
+            // flyer exist
+            // flyerInput.files[0]: the chosen file
+            const flyerFile = flyerInput.files[0];
+            const problem = flyerCheck(flyerFile);
+            // if any problems
+            if(problem !== ''){
+                showError(problem);
+                flyerInput.focus();
+                return;
+            }
+
+            const reader = new FileReader();
+            // register the functions when the reading finished
+            reader.onload = function(){
+                const dataUrl = reader.result;
+                record.cr301_flyer = dataUrl.substring(dataUrl.indexOf(',')+1);
+                console.log('Event to send, with flyer: ', record.cr301_eventname);
+                saveRecord('/_api/cr301_eventslists', record, 'Thank you! The event has been submitted!');
+            };
+            reader.onerror = function(){
+                showError('Sorry, the flyer could not be read. Please choose it again.');
+            };
+            
+            reader.readAsDataURL(flyerFile);
             return;
         }
 
