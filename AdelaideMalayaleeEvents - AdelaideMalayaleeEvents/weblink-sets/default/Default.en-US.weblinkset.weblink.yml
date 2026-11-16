@@ -1,4 +1,14 @@
 - adx_displayimageonly: false
+  adx_displayorder: 17
+  adx_displaypagechildlinks: false
+  adx_name: Event Approval
+  adx_openinnewwindow: false
+  adx_pageid: a8658065-feff-4769-b951-e51ce26a43d5
+  adx_publishingstateid: 6366fc03-7373-4b01-8850-2caef2ca59b6
+  adx_robotsfollowlink: true
+  adx_weblinkid: 295412f3-9b0d-fadb-0f57-2cbe4cec38e1
+  adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+- adx_displayimageonly: false
   adx_displayorder: 16
   adx_displaypagechildlinks: false
   adx_name: Embed Google Map
