@@ -207,3 +207,63 @@ body {
         font-size: 2rem;
     }
 }
+
+/* Submit: the site's dark red, filled, with the input boxes' rounded corners */
+#submit_btn {
+    margin-top: 6px;
+    background: #992109;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 34px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(153, 33, 9, 0.25);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#submit_btn:hover {
+    background: #7a1a07;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(122, 26, 7, 0.3);
+}
+
+#submit_btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(153, 33, 9, 0.25);
+}
+
+/* while saving, the JS sets disabled: show it greyed out */
+#submit_btn:disabled {
+    background: #c7b3a2;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+}
+
+/* Flyer box: the "Choose file" part looks like the "Show On Map" button (red outline) */
+.field-group input[type="file"] {
+    padding: 8px 10px;
+    color: #5e4e45;
+    cursor: pointer;
+}
+
+.field-group input[type="file"]::file-selector-button {
+    margin-right: 14px;
+    background: #ffffff;
+    color: #992109;
+    border: 1px solid #992109;
+    border-radius: 10px;
+    padding: 8px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.field-group input[type="file"]::file-selector-button:hover {
+    background: #992109;
+    color: #ffffff;
+}
