@@ -399,6 +399,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if(flyerInput.files.length === 0){
                 console.log('Event to send: ', record);
                 saveRecord('/_api/cr301_eventslists',record, 'Thank you! The event has been submitted');
+                return;
             }
             
             // flyer exist
