@@ -267,3 +267,178 @@ body {
     background: #992109;
     color: #ffffff;
 }
+
+/* Locked boxes (Full Name and Email filled in from the profile, or Full Name in Add Event
+   when the profile has no name): a darker cream, so they look different from boxes you can type in */
+.field-group input[readonly] {
+    background: #f3ece3;
+    color: #7a6a5c;
+    border-color: #e6dccf;
+    cursor: not-allowed;
+}
+
+.field-group input[readonly]:focus {
+    border-color: #e6dccf;
+    box-shadow: none;
+}
+
+.field-group input[readonly]::placeholder {
+    font-style: italic;    /* its colour comes from the hint rule in Step 18c below */
+}
+
+/* ===== Step 18c: cleaner, warm look (17-18 Nov) =====
+   Designed by Claude at my request. Cleaner shapes to match the menu tabs (Step 18b),
+   but warm church colours (ivory, cream, warm brown, the church's red, a touch of gold)
+   instead of a cold business white. Only colours, fonts, text sizes, corners and shadows
+   change for the form: no widths, heights, margins, paddings or grids. The page heading
+   (.contact-title, a class added in the HTML) also gets new spacing. */
+
+/* page background: one warm ivory instead of the beige gradient */
+body {
+    background: #f9f4ec;
+}
+
+/* page heading: Georgia, the same serif as the church name in the menu bar,
+   in the church's red, with a short gold line under it */
+.contact-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #860e03;
+    margin: 36px 0 22px;
+}
+
+.contact-title::after {
+    content: "";
+    display: block;
+    width: 56px;
+    height: 2px;
+    margin-top: 12px;
+    background: #b8893b;
+}
+
+@media (max-width: 640px) {
+    .contact-title {
+        font-size: 1.75rem;
+        margin: 24px 0 16px;
+    }
+}
+
+/* one easy-to-read font for the form, the same as the menu tabs */
+.contact-form,
+.contact-form input,
+.contact-form select,
+.contact-form textarea,
+.contact-form button {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* the form card: warm cream, a thin warm line and a soft shadow
+   (the line is drawn by the shadow, so it takes no space and nothing moves) */
+.contact-form {
+    background: #fffdf9;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px #eadfd2, 0 2px 10px rgba(90, 60, 30, 0.06);
+}
+
+/* labels: a little smaller, warm dark brown */
+.field-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #4a3426;
+    letter-spacing: 0.01em;
+}
+
+/* the Message label has an inline font-weight: normal in the HTML; make it bold like the others */
+#messageGroup label span {
+    font-weight: 600 !important;
+}
+
+/* boxes: soft warm white, warm border, small corners */
+.field-group input,
+.field-group select,
+.field-group textarea {
+    background: #fffcf7;
+    border-color: #e2d4c4;
+    border-radius: 6px;
+    color: #2e2a26;
+}
+
+/* the box you are typing in: the church's red */
+.field-group input:focus,
+.field-group select:focus,
+.field-group textarea:focus {
+    border-color: #860e03;
+    box-shadow: 0 0 0 3px rgba(134, 14, 3, 0.12);
+}
+
+/* hints inside boxes (for example the Ticket Link example): warm grey, so they don't look typed in.
+   The site theme sets every hint to black with !important, so !important is needed here too */
+#contactForm input::placeholder,
+#contactForm textarea::placeholder {
+    color: #7a6a5c !important;
+}
+
+/* Submit: the church's red, flat, small corners */
+#submit_btn {
+    background: #860e03;
+    border-radius: 6px;
+    box-shadow: none;
+    letter-spacing: 0.01em;
+}
+
+#submit_btn:hover {
+    background: #5a1a14;
+    transform: none;
+    box-shadow: none;
+}
+
+#submit_btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(134, 14, 3, 0.25);
+}
+
+#submit_btn:disabled {
+    background: #cdbfb2;
+}
+
+/* Show On Map and Choose file: red outline on cream, filled on hover */
+#map-search,
+.field-group input[type="file"]::file-selector-button {
+    background: #fffdf9;
+    color: #860e03;
+    border: 1px solid #860e03;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+#map-search:hover,
+.field-group input[type="file"]::file-selector-button:hover {
+    background: #860e03;
+    color: #ffffff;
+}
+
+/* the map: small corners and a soft shadow (the HTML sets these inline, so !important is needed) */
+#google-map-frame {
+    border-radius: 8px !important;
+    box-shadow: 0 2px 10px rgba(90, 60, 30, 0.1) !important;
+}
+
+/* sign-in hint for signed-out visitors */
+.sign-in-hint {
+    background: #fbf3ea;
+    border-left-color: #860e03;
+    color: #5e4e45;
+    font-size: 0.9rem;
+}
+
+.sign-in-hint a {
+    color: #860e03;
+}
+
+/* the result line under Submit (the JS sets green or red) */
+#formStatus {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
