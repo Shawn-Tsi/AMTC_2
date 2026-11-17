@@ -330,7 +330,7 @@ function buildEditCard(event) {
 
     const description = field('Description', el('textarea'));
     description.value = event.cr301_eventdescription || '';
-    description.maxLength = 100;
+    description.maxLength = 2000;
 
     const cost = field('Cost ($)', el('input'));
     cost.type = 'number';
