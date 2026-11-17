@@ -486,3 +486,25 @@ h2, .calendar-title {
 .ticket-btn:focus {
   background: #724b25;
 }
+.event-flyer {
+  width: 144px;
+  height: 144px;
+  border-radius: 8px;
+  display: block;
+  margin: 8px 0;
+}
+
+.photo-viewer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.photo-viewer[hidden] { display: none; }
+.photo-viewer img { max-width: 80vw; max-height: 80vh; border-radius: 8px; }
+.viewer-arrow { font-size: 48px; background: none; border: none; color: white; padding: 0 16px; cursor: pointer; }
+.viewer-close { position: absolute; top: 16px; right: 24px; font-size: 36px; background: none; border: none; color: white; cursor: pointer; }
+#viewerCount { position: absolute; bottom: 16px; width: 100%; text-align: center; color: white; }
