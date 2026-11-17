@@ -85,7 +85,7 @@
 <!---Galary Grids area======-->
 <div>
  <main class="gallery-page">
-  <p id="galleryStatus" class="no-results" aria-live="polite">Loading events.....</p>
+  <p id="galleryStatus" class="no-results" aria-live="polite">Loading events...</p>
   <section class="events-grid" id="galleryGrid"></section>
   <!-- Liquid says whether someone is signed in; the file box and viewer start hidden -->
   <div id="gallerySignedIn" data-signed-in="{% if user %}yes{% endif %}" hidden></div>
@@ -113,7 +113,7 @@
 <!--====================Calendar Block=======================-->
 <div class="row sectionBlockLayout text-start" style="padding: 8px;">
   <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-    <h1>Event Calendar</h1>
+    <h2>Event Calendar</h2>
 
     <button
       type="button"
@@ -165,11 +165,11 @@
     <div class="filter-bar">
       <select id="filterCategory">
         <option value="">All categories</option>
-        // read calendarEvents and skip blank categories
+        {% comment %} read calendarEvents and skip blank categories {% endcomment %}
         {% assign categories = calendarEvents.results.entities | map: "cr301_category" | uniq %}
         {% for cat in categories %}
           {% if cat != blank %}
-          // "| escape" prevent categories such as "food & drink" affect the page
+          {% comment %} "| escape" stops categories such as "food & drink" breaking the page {% endcomment %}
           <option value="{{ cat | escape }}">{{ cat | escape }}</option>
           {% endif %}
         {% endfor %}
