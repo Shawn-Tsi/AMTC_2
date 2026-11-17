@@ -495,37 +495,46 @@ photoInput.onchange = function(){
 
 // uploads files[index], then calls itself for the next one
 function uploadPhoto(files, index){
-    if(index >= files.length){
-      galleryStatusEl.textContent = files.length + ' photo(s) added. Thank you!';
-      return;
-    }
-    galleryStatusEl.textContent = 'Uploading photo ' + (index + 1) + ' of ' + files.length + '...';
-    const reader = new FileReader();
-    reader.onload = function(){
-        const dataUrl = reader.result;
-        const record = {
-          cr301_name: photoEventName + ' photo',
-          cr301_photo: dataUrl.substring(dataUrl.indexOf(',') + 1)
-        };
-        // the name has "@" and "." in it, so it needs square brackets, not a dot
-        record['cr301_Event@odata.bind'] = '/cr301_eventslists(' + photoEventId + ')';
-        const settings = {
-          type: 'POST',
-          url: '/_api/cr301_eventphotos',
-          contentType: 'application/json',
-          data: JSON.stringify(record)
-        };
-        safeAjax(settings, function(){
-          uploadPhoto(files, index + 1);          // this one worked: do the next
-        }, function(xhr){
-          console.error('Photo upload failed: ', xhr.status, xhr.responseText);
-          galleryStatusEl.textContent = 'Sorry, photo ' + (index + 1) + ' could not be added. Please try again.';
-        });
+
+  if(index >= files.length){
+    galleryStatusEl.textContent = files.length + ' photo(s) added. Thank you!';
+    return;
+  }
+  galleryStatusEl.textContent = 'Uploading photo ' + (index + 1) + ' of ' + files.length + '...';
+  
+  const reader = new FileReader();
+  reader.onload = function(){
+    const dataUrl = reader.result;
+    const record = {
+      cr301_name: photoEventName + ' photo',
+      cr301_photo: dataUrl.substring(dataUrl.indexOf(',') + 1)
     };
+    // the name has "@" and "." in it, so it needs square brackets, not a dot
+    record['cr301_Event@odata.bind'] = '/cr301_eventslists(' + photoEventId + ')';
+    const settings = {
+      type: 'POST',
+      url: '/_api/cr301_eventphotos',
+      contentType: 'application/json',
+      data: JSON.stringify(record)
+    };
+    
+    // handler 1: when this photo is saved: upload the next one
+    function onPhotoSaved(){
+      uploadPhoto(files, index + 1);
+    }
+
+    // handler 2: when this photo fails: stop and tell the user which one
+    function onPhotoFailed(xhr){
+      console.error('Photo upload failed: ', xhr.status, xhr.responseText);
+      galleryStatusEl.textContent = 'Sorry, photo ' + (index + 1) + ' could not be added. Please try again.';
+    }
+    safeAjax(settings, onPhotoSaved, onPhotoFailed);
+  };
+
     reader.readAsDataURL(files[index]);
   }
 
-  // Photo viewer (step 12): a list of image addresses and which one is showing
+  // Photo viewer: a list of image addresses and which one is showing
   const viewerEl = document.getElementById('photoViewer');
   const viewerImg = document.getElementById('viewerImg');
   const viewerCount = document.getElementById('viewerCount');
@@ -533,35 +542,35 @@ function uploadPhoto(files, index){
   let viewerIndex = 0;
 
   function showViewerImage(){
-      viewerImg.src = viewerUrls[viewerIndex];
-      viewerCount.textContent = (viewerIndex + 1) + ' / ' + viewerUrls.length;
+    viewerImg.src = viewerUrls[viewerIndex];
+    viewerCount.textContent = (viewerIndex + 1) + ' / ' + viewerUrls.length;
   }
 
   function openViewer(urls){
-      viewerUrls = urls;
-      viewerIndex = 0;
-      viewerEl.hidden = false;
-      if(urls.length === 0){
-        viewerImg.removeAttribute('src');
-        viewerCount.textContent = 'No photos yet';
-        return;
-      }
-      showViewerImage();
+    viewerUrls = urls;
+    viewerIndex = 0;
+    viewerEl.hidden = false;
+    if(urls.length === 0){
+      viewerImg.removeAttribute('src');
+      viewerCount.textContent = 'No photos yet';
+      return;
+    }
+    showViewerImage();
   }
 
   // step is -1 (back) or 1 (forward); going past either end wraps round
   function moveViewer(step){
-      if(viewerUrls.length === 0){
-        return;
-      }
-      viewerIndex = viewerIndex + step;
-      if(viewerIndex < 0){
-        viewerIndex = viewerUrls.length - 1;
-      }
-      if(viewerIndex >= viewerUrls.length){
-        viewerIndex = 0;
-      }
-      showViewerImage();
+    if(viewerUrls.length === 0){
+      return;
+    }
+    viewerIndex = viewerIndex + step;
+    if(viewerIndex < 0){
+      viewerIndex = viewerUrls.length - 1;
+    }
+    if(viewerIndex >= viewerUrls.length){
+      viewerIndex = 0;
+    }
+    showViewerImage();
   }
 
   document.getElementById('viewerPrev').onclick = function(){ moveViewer(-1); };
@@ -569,11 +578,19 @@ function uploadPhoto(files, index){
   document.getElementById('viewerClose').onclick = function(){ viewerEl.hidden = true; };
 
   function loadPhotos(row){
+    
+    // step 1. prepare
     const eventId = row.cr301_eventslistid;
     const urls = [];
-    if(row.cr301_flyer){
+
+    // step 2. add flyer, 
+    if(row.cr301_flyer){// does the event have a flyer?
+      // push flyer from event's own row, 1 event, 1 flyer
+      // flyer will be the first in the list
       urls.push('/_api/cr301_eventslists(' + eventId + ')/cr301_flyer/$value?size=full');
     }
+
+    // step 3. build string for fetching photos by the event's id
     const xml = 
     '<fetch>' +
       '<entity name="cr301_eventphoto">' +
@@ -585,19 +602,32 @@ function uploadPhoto(files, index){
           '</filter>' +
       '</entity>' +
     '</fetch>';
+
+    // step 4. build the request based on the string
+    // a GET request
     const settings = {
       type : 'GET',
       url: '/_api/cr301_eventphotos?fetchXml=' + encodeURIComponent(xml)
     };
-    safeAjax(settings, function(data){
+    
+    // step 5-handler1: what to do when the list arrived
+    function onPhotosLoaded(data){
       for(let i = 0; i < data.value.length; i++){
-        urls.push('/_api/cr301_eventphotos(' + data.value[i].cr301_eventphotoid + ')/cr301_photo/$value?size=full');
+        const photoId = data.value[i].cr301_eventphotoid;
+        const photoUrl = '/_api/cr301_eventphotos(' + photoId + ')/cr301_photo/$value?size=full';
+        urls.push(photoUrl);
       }
       openViewer(urls);
-    }, function(xhr){
-        console.error('Photos could not be loaded: ', xhr.status);
-        openViewer(urls);     // still show the flyer, if there is one
-    });
+    }
+
+    // step 5- handler2: what to do when the list failed to be fetched
+    function onPhotosFailed(xhr){
+      console.error('Photos could not be loaded: ', xhr.status);
+      openViewer(urls);     // still show the flyer, if there is one
+    }
+
+    // step 5. send the request, register the handler for each case
+    safeAjax(settings, onPhotosLoaded, onPhotosFailed);
   }
 
   //*******PART 2's HELPERs ****************************
@@ -640,6 +670,30 @@ function uploadPhoto(files, index){
 //*******PART 2's Functions ******************
 
 // --------Category SECTION-------------
+
+// handler 1 for loadCategories()
+function onCategoriesLoaded(data){
+  // called when result came back
+  const select = document.getElementById('f_category');// select the drop down
+  for(let i = 0; i < data.value.length; i++){
+    const name = data.value[i].cr301_category;
+    galleryCategories.push(name);
+
+    // create option to HTML
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+  }
+  loadGallery();// when ready, load the gallery page
+}
+
+// handler 2 for loadCategories()
+function onCategoriesFailed(err){
+  console.error('Categories could not be loaded');
+  loadGallery();// load the gallery without category choices
+}
+
 // create API request, ask for each category and fill in the drop down
 function loadCategories(){
   const xml =
@@ -662,26 +716,8 @@ function loadCategories(){
     safeAjax(settings, onCategoriesLoaded, onCategoriesFailed);
 }
 
-function onCategoriesLoaded(data){
-  // called when result came back
-  const select = document.getElementById('f_category');// select the drop down
-  for(let i = 0; i < data.value.length; i++){
-    const name = data.value[i].cr301_category;
-    galleryCategories.push(name);
 
-    // create option to HTML
-    const option = document.createElement('option');
-    option.value = name;
-    option.textContent = name;
-    select.appendChild(option);
-  }
-  loadGallery();// when ready, load the gallery page
-}
 
-function onCategoriesFailed(err){
-  console.error('Categories could not be loaded');
-  loadGallery();// load the gallery without category choices
-}
 //---------END of Category-Part 2----------
 
 //--------Sorting SECTION----------------------
@@ -750,20 +786,8 @@ function buildGalleryFetchXml() {
              '</entity>' +
            '</fetch>';
 }
-
-// ask the Web API for one page of events
-function loadGallery() {
-  setGalleryBusy(true);
-  galleryStatusEl.textContent = 'Loading events...';
-
-  const settings = {
-    type: 'GET',
-    url: '/_api/cr301_eventslists?fetchXml=' + encodeURIComponent(buildGalleryFetchXml())
-  };
-  safeAjax(settings, onGalleryLoaded, onGalleryFailed);
-}
-
-// when the server answered with up to 6 events
+ 
+// handler 1 for loadGallery(), when the server answered with up to 6 events
 function onGalleryLoaded(data) {
   setGalleryBusy(false);
 
@@ -784,7 +808,7 @@ function onGalleryLoaded(data) {
   showGalleryPager(total, more);                
 }
 
-// when the request failed (no token, server error, no internet...)
+// handler 2 for loadGallery(): when the request failed (no token, server error, no internet...)
 function onGalleryFailed(err) {
   setGalleryBusy(false);
   console.error('Gallery could not be loaded', err);
@@ -792,12 +816,30 @@ function onGalleryFailed(err) {
   galleryInfoEl.textContent = '';
   galleryStatusEl.textContent = 'Sorry, the events could not be loaded. Please refresh the page.';
 }
+// ask the Web API for one page of events
+function loadGallery() {
+  setGalleryBusy(true);
+  galleryStatusEl.textContent = 'Loading events...';
+
+  const settings = {
+    type: 'GET',
+    url: '/_api/cr301_eventslists?fetchXml=' + encodeURIComponent(buildGalleryFetchXml())
+  };
+  safeAjax(settings, onGalleryLoaded, onGalleryFailed);
+}
+
+
+
+
 
 // One event → one card element
 function makeGalleryCard(row) {
+
+  // step 1. read the date
   const iso = row.cr301_eventdate;          // "2026-06-11T19:00:00Z"
   const day = iso.substring(0, 10);         // "2026-06-11"
 
+  // step 2. make an empty card, store the day, define the click jump
   const card = document.createElement('div');
   card.className = 'event-card';
   card.setAttribute('data-date', day);
@@ -805,8 +847,11 @@ function makeGalleryCard(row) {
       goToEventDate(card);                  // jump to the calendar
   };
 
+  // step 3. add event name as title
   addGalleryText(card, 'h3', row.cr301_eventname);
-  // flyer: Dataverse sends a small square copy as base64 text
+  
+  // Step 4. when the event has a flyer
+  // dataverse sends a small square copy as base64 text
   if (row.cr301_flyer) {
     // event with no flyers show no pictures
     const img = document.createElement('img');
@@ -815,31 +860,36 @@ function makeGalleryCard(row) {
     img.className = 'event-flyer';
     card.appendChild(img);
   }
+
+  // step 5. the information block 1, no CSS needed, don't store returned value <p>
   addGalleryLine(card, 'Date', formatGalleryDay(day));
   addGalleryLine(card, 'Time', formatGalleryTime(iso));
   addGalleryLine(card, 'Venue', row.cr301_venuelocation || 'N/A');
   addGalleryMap(card, row.cr301_venuelocation);   // Google map
   addGalleryLine(card, 'Category', row.cr301_category || 'General');
 
+  // step 6. the information block 2, need CSS, therefore store returned value <p>
   const description = addGalleryLine(card, 'Description', row.cr301_eventdescription || '');
   description.className = 'event-description';
-
   const price = addGalleryText(card, 'div', '$' + (row.cr301_eventticketcost || 0));
   price.className = 'event-price';
 
+  // step 7. Ticket link
   const ticketLink = makeTicketLink(row.cr301_eventlink);
   if (ticketLink) card.appendChild(ticketLink);
-  // the buttons come after the ticket link
+  
+  // step 8. button for photos 
   const photosBtn = document.createElement('button');
   photosBtn.type = 'button';
   photosBtn.className = 'btn';
   photosBtn.textContent = 'Photos';
   photosBtn.onclick = function(event){
-    event.stopPropagation();   // the card's own click would jump to the calendar
+    event.stopPropagation(); // stop the click from going to the card.onclick()
     loadPhotos(row);
   };
   card.appendChild(photosBtn);
 
+  // step 9. for signed in users, add photos, same shape as step 8
   if (signedIn) {
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
@@ -852,6 +902,7 @@ function makeGalleryCard(row) {
     card.appendChild(addBtn);
   }
 
+  // step 10. Finally return the card
   return card;
 }
 
