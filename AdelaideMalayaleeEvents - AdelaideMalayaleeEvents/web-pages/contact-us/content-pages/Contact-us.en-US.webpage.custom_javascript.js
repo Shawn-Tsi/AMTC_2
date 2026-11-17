@@ -458,6 +458,8 @@ document.addEventListener('DOMContentLoaded', function () {
             // register the functions when the reading finished
             reader.onload = function(){
                 const dataUrl = reader.result;
+                // example of the result of reader.readAsDataURL(file) 
+                // data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...
                 record.cr301_flyer = dataUrl.substring(dataUrl.indexOf(',')+1);
                 console.log('Event to send, with flyer: ', record.cr301_eventname);
                 saveRecord('/_api/cr301_eventslists', record, 'Thank you! The event has been submitted!');
