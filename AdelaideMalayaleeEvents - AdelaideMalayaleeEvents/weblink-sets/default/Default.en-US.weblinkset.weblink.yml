@@ -8,6 +8,8 @@
   adx_robotsfollowlink: true
   adx_weblinkid: 295412f3-9b0d-fadb-0f57-2cbe4cec38e1
   adx_weblinksetid: a1569db6-31a2-4b5e-a4d1-824b9d0a67cd
+  statecode: 1
+  statuscode: 2
 - adx_displayimageonly: false
   adx_displayorder: 16
   adx_displaypagechildlinks: false

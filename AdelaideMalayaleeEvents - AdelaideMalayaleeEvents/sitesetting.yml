@@ -2,7 +2,7 @@
   adx_name: Webapi/cr301_eventphoto/fields
   adx_sitesettingid: 0526bf58-6fe1-f111-84ea-00224818094b
   adx_source: 0
-  adx_value: cr301_eventphotoid,cr301_name,cr301_photo,cr301_event,statecode,createdon
+  adx_value: cr301_eventphotoid,cr301_name,cr301_photo,cr301_event,statecode,createdon,cr301_Event
 - adx_name: Webapi/cr301_enquiry/fields
   adx_sitesettingid: 07e0b401-1cc2-f111-aaad-002248e2e87a
   adx_source: 0
