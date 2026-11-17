@@ -764,3 +764,33 @@ h1.eh-title::after {
   border-color: #eadfd2;
   color: #6b5546;
 }
+
+.event-thumb {
+  width: 144px;
+  height: 144px;
+  padding: 0;
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.event-thumb .event-flyer {
+  width: 144px;
+  height: 144px;
+  margin: 0;
+  object-fit: cover;
+}
+
+.event-thumb:disabled {
+  background: #f6efe6 !important;
+  color: #6b5a4e !important;
+  border: 1px dashed #c7b3a2 !important;
+  font-size: 0.85rem;
+  cursor: default;
+}
