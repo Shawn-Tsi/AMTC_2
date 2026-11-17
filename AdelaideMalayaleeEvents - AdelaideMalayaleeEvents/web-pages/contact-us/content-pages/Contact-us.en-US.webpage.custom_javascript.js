@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         // check 3: Is the field an unselected option?
         if(field.tagName === 'SELECT'){
-            return 'Please select a ' + name +'.';
+            return 'Please choose an option for ' + name +'.';
         }
         // finally, display the message for field that isn't a drop down menu.
         return 'Please fill in '+ name +'.';

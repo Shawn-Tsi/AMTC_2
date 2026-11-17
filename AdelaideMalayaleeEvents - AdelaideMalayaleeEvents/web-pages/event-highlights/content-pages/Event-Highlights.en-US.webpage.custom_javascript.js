@@ -60,11 +60,7 @@ function safeTicketUrl(url) {
 // or returns null when the event has no safe link.
 function makeTicketLink(url) {
   if (!url) return null;
-  // The calendar data comes through Liquid's escape filter, which turns & into &amp;.
-  // A textarea decodes those entities back into the real URL.
-  const decoder = document.createElement("textarea");
-  decoder.innerHTML = url;
-  const clean = safeTicketUrl(decoder.value);
+  const clean = safeTicketUrl(url);
   if (!clean) return null;
 
   const link = document.createElement("a");
@@ -90,9 +86,10 @@ function getEventsForDate(d) {
 }
 
 // ===== STATE =====
-// current:      which month the calendar is showing
+// current:      which month the calendar is showing. Always the 1st of that month:
+//               setMonth() on e.g. 31 October would skip November (no 31st).
 // selectedDate: which day is highlighted and listed on the right
-let current = new Date();
+let current = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let selectedDate = new Date();
 
 // ===== PAGE ELEMENTS =====
@@ -183,31 +180,30 @@ function renderCalendar() {
         let currentDate = new Date(year, month, date);
         let dayEvents = getEventsForDate(currentDate);
 
-        let html = `<div><strong>${date}</strong></div>`;
+        // Day number. Built with textContent (not innerHTML) so event names
+        // are always shown as text and can never run as HTML.
+        const dayNumber = document.createElement("div");
+        const dayStrong = document.createElement("strong");
+        dayStrong.textContent = date;
+        dayNumber.appendChild(dayStrong);
+        cell.appendChild(dayNumber);
 
         // Day has events: list their names as green labels
         // and give the cell a light green background
         if (dayEvents.length > 0) {
-          html += `<div style="font-size:10px;margin-top:5px;">`;
+          const labels = document.createElement("div");
+          labels.style.cssText = "font-size:10px;margin-top:5px;";
 
           dayEvents.forEach(e => {
-            html += `
-              <div style="
-                background:#4caf50;
-                color:white;
-                padding:2px;
-                margin-top:2px;
-                border-radius:3px;
-                overflow:hidden;
-                white-space:nowrap;
-                text-overflow:ellipsis;
-              ">
-                ${e.name}
-              </div>
-            `;
+            const label = document.createElement("div");
+            label.style.cssText =
+              "background:#4caf50;color:white;padding:2px;margin-top:2px;" +
+              "border-radius:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;";
+            label.textContent = e.name;
+            labels.appendChild(label);
           });
 
-          html += `</div>`;
+          cell.appendChild(labels);
           cell.style.background = "#e8f5e9";
         }
 
@@ -215,8 +211,6 @@ function renderCalendar() {
         if (selectedDate.toDateString() === currentDate.toDateString()) {
           cell.style.border = "2px solid #2e7d32";
         }
-
-        cell.innerHTML = html;
 
         // Clicking a day selects it. currentDate is declared with let
         // inside the loop, so each cell remembers its own date.
@@ -266,18 +260,19 @@ function renderEvents() {
     return;
   }
 
-  // One box per event
+  // One box per event, built with textContent so event text can never run as HTML
   filtered.forEach(e => {
     const div = document.createElement("div");
 
-    div.innerHTML = `
-      <h4>${e.name}</h4>
-      <p><strong>Date:</strong> ${new Date(e.date).toLocaleDateString()}</p>
-      <p><strong>Time:</strong> ${e.time}</p>
-      <p><strong>Venue:</strong> ${e.venue}</p>
-      <p><strong>Category:</strong> ${e.category}</p>
-      <p><strong>Price:</strong> ${formatPrice(e.price)}</p>
-    `;
+    const title = document.createElement("h4");
+    title.textContent = e.name;
+    div.appendChild(title);
+
+    addGalleryLine(div, "Date", formatGalleryDay(e.date));
+    addGalleryLine(div, "Time", e.time);
+    addGalleryLine(div, "Venue", e.venue);
+    addGalleryLine(div, "Category", e.category);
+    addGalleryLine(div, "Price", formatPrice(e.price));
 
     // "Get tickets" goes to the event's ticketing site; events without a link get no button
     const ticketLink = makeTicketLink(e.ticketUrl);
@@ -397,8 +392,8 @@ document.getElementById("filterPrice").onchange = renderEvents;
 // ===== START =====
 // Runs once when the page loads: show this month with today selected
 (function () {
-  current = new Date();
   selectedDate = new Date();
+  current = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
 
   renderCalendar();
   renderEvents();
@@ -728,7 +723,12 @@ function buildGalleryFetchXml() {
       conditionsXml = conditionsXml + '<condition attribute="cr301_category" operator="eq" value="' + xmlEscape(category) + '" />';
     }
     if (price === 'free') {
-      conditionsXml = conditionsXml + '<condition attribute="cr301_eventticketcost" operator="eq" value="0" />';
+      // events with no cost entered are shown as "Free", so the Free filter must include them too
+      conditionsXml = conditionsXml +
+        '<filter type="or">' +
+          '<condition attribute="cr301_eventticketcost" operator="eq" value="0" />' +
+          '<condition attribute="cr301_eventticketcost" operator="null" />' +
+        '</filter>';
     }
     if (price ==='paid'){
       conditionsXml = conditionsXml + '<condition attribute="cr301_eventticketcost" operator="gt" value="0" />';

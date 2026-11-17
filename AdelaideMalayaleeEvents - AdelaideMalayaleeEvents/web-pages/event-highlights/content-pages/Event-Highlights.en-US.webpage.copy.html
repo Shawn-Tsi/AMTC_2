@@ -34,22 +34,41 @@
 </fetch>
 {% endfetchxml %}
 <!---------End of FetchXML on the Server------------->
-<!--In the browser, JSON.parse() transform JSON into JS array for objects-->
+<!--Each event becomes a hidden <span> with its values in data-* attributes.
+  "| escape" makes quotes, line breaks, < and & safe inside the attribute, and the
+  browser decodes them back to plain text when the script reads el.dataset.
+  (Building JSON text here broke the whole calendar whenever a description had
+  a line break or a venue had a quote mark.)-->
+<div id="calendarEventsData" hidden>
+  {% for event in calendarEvents.results.entities %}
+  <span
+    data-name="{{ event.cr301_eventname | escape }}"
+    data-date="{{ event.cr301_eventdate | date: 'yyyy-MM-dd' }}"
+    data-time="{{ event.cr301_eventdate | date: 'hh:mm tt' }}"
+    data-description="{{ event.cr301_eventdescription | default: '' | escape }}"
+    data-price="{{ event.cr301_eventticketcost | default: 0 }}"
+    data-category="{{ event.cr301_category | default: 'General' | escape }}"
+    data-venue="{{ event.cr301_venuelocation | default: 'N/A' | escape }}"
+    data-ticket-url="{{ event.cr301_eventlink | default: '' | escape }}"></span>
+  {% endfor %}
+</div>
+<!--In the browser, turn the hidden spans into the window.eventsData array the calendar script reads-->
 <script>
-  window.eventsData = JSON.parse(`[
-    {% for event in calendarEvents.results.entities %}
-    {
-      "name": "{{ event.cr301_eventname | escape }}",
-      "date": "{{ event.cr301_eventdate | date: 'yyyy-MM-dd' }}",
-      "description": "{{ event.cr301_eventdescription | default: '' | escape }}",
-      "price": {{ event.cr301_eventticketcost | default: 0 }},
-      "category": "{{ event.cr301_category | default: 'General' }}",
-      "time": "{{ event.cr301_eventdate | date: 'hh:mm tt' }}",
-      "venue": "{{ event.cr301_venuelocation | default: 'N/A' }}",
-      "ticketUrl": "{{ event.cr301_eventlink | default: '' | escape }}"
-    }{% unless forloop.last %},{% endunless %}
-    {% endfor %}
-  ]`);
+  window.eventsData = Array.prototype.map.call(
+    document.querySelectorAll('#calendarEventsData span'),
+    function (el) {
+      return {
+        name: el.dataset.name,
+        date: el.dataset.date,
+        time: el.dataset.time,
+        description: el.dataset.description,
+        price: Number(el.dataset.price) || 0,
+        category: el.dataset.category,
+        venue: el.dataset.venue,
+        ticketUrl: el.dataset.ticketUrl
+      };
+    }
+  );
 </script>
 <!------------End of Browser Behaviour for Calendar Data processing------------->
 <!--===========End of Query and Data Fetching From Dataverse for Calendar block================-->
