@@ -94,7 +94,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const contactForm = document.getElementById('contactForm');     // the visible form
     const formStatus = document.getElementById('formStatus');       // empty div where we show feedback text
     const submitBtn = document.getElementById('submit_btn'); // grab the submission button to disable/enable it
-    // security check, if any of the elements returns null
+    
+    const nameField = document.getElementById('name');
+    const emailField = document.getElementById('email');
+    
+    // when the page loads, Liquid has already filled in the profile's name and email
+    // (the box is empty if the profile has none)
+    let profileHasName = false;
+    if (nameField.value.trim() !== '') {
+        profileHasName = true;
+    }
+    let profileHasEmail = false;
+    if (emailField.value.trim() !== '') {
+        profileHasEmail = true;
+    }
+
     if(!inquiryType || !eventFields || !eventNameField || !messageGroup || !messageField || !contactForm || !formStatus || !submitBtn){
         // notify developer on the console
         console.error('contact us page: wrong id(s)');
@@ -108,20 +122,47 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateFormView() {
 
         if (inquiryType.value === 'add-event') {
+            // add-event branch
             eventFields.classList.remove('hidden');
             messageGroup.classList.add('hidden');
             // A hidden field must not be required, or the browser would block
             // submit and ask the user to fill in a box they can't see.
             messageField.removeAttribute('required');
             eventNameField.setAttribute('required','required');
+            updateLockedBoxes();
         } else {
+            // question branch
             eventFields.classList.add('hidden');
             messageGroup.classList.remove('hidden');
             messageField.setAttribute('required', 'required');
             eventNameField.removeAttribute('required');
+            updateLockedBoxes();
         }
     }
-    
+    // helper 1-b: lock the boxes that were prefilled by Liquid
+    function updateLockedBoxes(){
+        // signed-in: True, signed-out: False
+        emailField.readOnly = profileHasEmail;
+
+        // "signed-in AND profile has name": true, 
+        // "signed-out OR profile doesn't have name": false
+        if(profileHasName){
+            nameField.readOnly = true;
+            nameField.placeholder = '';
+            return; // "signed-in AND profile has name" finished here
+        }
+
+        // add-event branch, profile has NO name"
+        if(inquiryType.value ==='add-event'){
+            nameField.readOnly = true;// lock the field
+            nameField.placeholder = '(no name in your profile)';
+        }else{
+            //question branch, name can be edited
+            nameField.readOnly = false;
+            nameField.placeholder = '';
+        }
+
+    }
     //helper 2: style helper for error message in formStatus
     function showError(text){
         formStatus.textContent = text;
