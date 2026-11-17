@@ -1,6 +1,6 @@
 {% assign defaultlang = settings['LanguageLocale/Code'] | default: 'en-us' %}
 {% assign homeurl = website.adx_partialurl %}
-<div class=" navbar-expand-xl navbar navbar-dark static-top" style="flex-wrap:wrap;" role="banner">
+<div class=" navbar-expand-lg navbar navbar-dark static-top" style="flex-wrap:wrap;" role="banner">
     <div class="skip-to-content"><a href="#mainContent">{{ resx.Skip_To_Content | default: "Skip to main content" }}</a></div><div class="container custom-container">
 
 
@@ -174,6 +174,14 @@
     window.addEventListener('resize', function(event) {
         setHeight();
     });
+    // mark the tab for the page you are on (step 18b)
+    var menuLinks = document.querySelectorAll('#navbar .weblink > a.nav-link');
+    for (var i = 0; i < menuLinks.length; i++) {
+        if (menuLinks[i].getAttribute('href') === location.pathname) {
+            menuLinks[i].classList.add('active');
+            menuLinks[i].setAttribute('aria-current', 'page');
+        }
+    }
 </script>
 
 <style>
@@ -259,4 +267,13 @@
     font-weight: 600;
     color: var(--brand-primary);
 }
+
+/* Step 18b: modern, cleaner tabs */
+div.navbar.static-top { background: #ffffff !important; border-bottom: 1px solid #eadede; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+#navbar { width: auto !important; }
+#navbar .divider-vertical { display: none; }
+#navbar .nav-link { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; font-size: 0.95rem !important; font-weight: 600; padding: 8px 14px !important; margin: 0 2px; border-radius: 0; border-bottom: 2px solid transparent; color: #5a1a14 !important; background: none !important; text-decoration: none !important; white-space: nowrap; }
+#navbar .nav-link:hover, #navbar .nav-link:focus, #navbar .nav-link.active { border-bottom-color: #860e03; transform: none; box-shadow: none; }
+#navbar .username { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 0.95rem; }
+.custom-navbar-toggler, .custom-navbar-toggler:focus, .custom-navbar-toggler:active { background: #860e03 !important; }
 </style>
