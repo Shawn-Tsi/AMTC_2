@@ -852,13 +852,17 @@ function makeGalleryCard(row) {
   
   // Step 4. when the event has a flyer
   // dataverse sends a small square copy as base64 text
-  if (row.cr301_flyer) {
-    // event with no flyers show no pictures
-    const img = document.createElement('img');
-    img.src = 'data:image/jpeg;base64,' + row.cr301_flyer;
-    img.alt = 'Flyer for ' + row.cr301_eventname;
-    img.className = 'event-flyer';
-    card.appendChild(img);
+  const thumb = document.createElement('button');
+  thumb.type = 'button';
+  thumb.className = 'event-thumb';
+  thumb.disabled = true;// the button starts disabled
+  thumb.textContent ='No photos yet';
+  card.appendChild(thumb);
+  // when the event has a flyer, then the button show the flyer
+  if(row.cr301_flyer){
+    showThumb(thumb, 'data:image/jpeg;base64,' + row.cr301_flyer, row);
+  }else{
+    loadFirstPhoto(row, thumb);
   }
 
   // step 5. the information block 1, no CSS needed, don't store returned value <p>
@@ -878,18 +882,8 @@ function makeGalleryCard(row) {
   const ticketLink = makeTicketLink(row.cr301_eventlink);
   if (ticketLink) card.appendChild(ticketLink);
   
-  // step 8. button for photos 
-  const photosBtn = document.createElement('button');
-  photosBtn.type = 'button';
-  photosBtn.className = 'btn';
-  photosBtn.textContent = 'Photos';
-  photosBtn.onclick = function(event){
-    event.stopPropagation(); // stop the click from going to the card.onclick()
-    loadPhotos(row);
-  };
-  card.appendChild(photosBtn);
 
-  // step 9. for signed in users, add photos, same shape as step 8
+  // step 8. for signed in users, add photos, same shape as step 8
   if (signedIn) {
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
@@ -902,27 +896,79 @@ function makeGalleryCard(row) {
     card.appendChild(addBtn);
   }
 
-  // step 10. Finally return the card
+  // step 9. Finally return the card
   return card;
+}
+
+// helper 1 for step 4 of makeGalleryCard(row)  
+// put the picture into card's picture button
+function showThumb(thumb, src, row){
+  thumb.textContent = '';
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt ='Picture of ' + row.cr301_eventname;
+  img.className = 'event-flyer';
+  thumb.appendChild(img);
+  thumb.disabled = false;
+  thumb.title = 'See all pictures';
+  thumb.onclick = function (event){
+    event.stopPropagation(); // prevent it from going to card.onclick
+    loadPhotos(row); 
+  };
+}
+
+// helper 2 for step 4 of makeGalleryCard(row)
+// when no flyer, put the oldest photo, keep the placeholder if no photo
+function loadFirstPhoto(row, thumb){
+  const xml = 
+  '<fetch count="1">' +
+    '<entity name="cr301_eventphoto">' +
+      '<attribute name="cr301_eventphotoid" />' +
+      '<order attribute="createdon" />' +
+      '<filter type="and">' +
+        '<condition attribute="cr301_event" operator="eq" value="' + xmlEscape(row.cr301_eventslistid) + '" />' +
+        '<condition attribute="statecode" operator="eq" value="0" />' +
+      '</filter>' +
+    '</entity>' +
+  '</fetch>';
+  
+  const settings = {
+    type: 'GET',
+    url: '/_api/cr301_eventphotos?fetchXml=' + encodeURIComponent(xml)
+  };
+  
+  function onFirstPhoto(data){
+    if(data.value.length > 0){
+      const photoId = data.value[0].cr301_eventphotoid;
+      //$value with no ?size=full returns the small 144x144 copy
+      showThumb(thumb,'/_api/cr301_eventphotos(' + photoId + ')/cr301_photo/$value', row);
+    }
+  }
+
+  function onFirstPhotoFailed(xhr){
+    console.error('First photo could not be loaded: ', xhr.status);
+  }
+  safeAjax(settings,onFirstPhoto, onFirstPhotoFailed);
 }
 
 // Add <tag>text</tag> to parent
 function addGalleryText(parent, tag, text) {
-    const el = document.createElement(tag);
-    el.textContent = text;
-    parent.appendChild(el);
-    return el;
+
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
 }
 
 // Add <p><strong>Label: </strong>value</p> to parent
 function addGalleryLine(parent, label, value) {
-    const p = document.createElement('p');
-    const strong = document.createElement('strong');
-    strong.textContent = label + ': ';
-    p.appendChild(strong);
-    p.appendChild(document.createTextNode(value));
-    parent.appendChild(p);
-    return p;
+  const p = document.createElement('p');
+  const strong = document.createElement('strong');
+  strong.textContent = label + ': ';
+  p.appendChild(strong);
+  p.appendChild(document.createTextNode(value));
+  parent.appendChild(p);
+  return p;
 }
 
 // "2026-06-11T19:00:00Z" → "07:00 PM"
@@ -944,7 +990,7 @@ function formatGalleryDay(day) {
 // Add a Google Map of the venue to the card. No venue → no map.
 function addGalleryMap(card, venue) {
   if (!venue) {
-      return; // don't map the text "N/A"
+    return; // don't map the text "N/A"
   }
 
   const map = document.createElement('iframe');
