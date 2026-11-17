@@ -87,6 +87,17 @@
  <main class="gallery-page">
   <p id="galleryStatus" class="no-results" aria-live="polite">Loading events.....</p>
   <section class="events-grid" id="galleryGrid"></section>
+  <!-- Liquid says whether someone is signed in; the file box and viewer start hidden -->
+  <div id="gallerySignedIn" data-signed-in="{% if user %}yes{% endif %}" hidden></div>
+  <input type="file" id="photoInput" accept="image/jpeg, image/png" multiple hidden />
+  <div id="photoViewer" class="photo-viewer" hidden>
+    <button type="button" id="viewerClose" class="viewer-close" aria-label="Close">×</button>
+    <button type="button" id="viewerPrev" class="viewer-arrow" aria-label="Previous photo">‹</button>
+    <img id="viewerImg" alt="Event photo" />
+    <button type="button" id="viewerNext" class="viewer-arrow" aria-label="Next photo">›</button>
+    <p id="viewerCount"></p>
+  </div>
+
   <nav class="pager" aria-label="Event Pages">
     <button type="button" class="btn" id="prevPageBtn" disabled>Previous</button>
     <span id="galleryInfo"></span>
