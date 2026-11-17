@@ -318,6 +318,7 @@ function buildEditCard(event) {
 
     const name = field('Event name *', el('input'));
     name.value = event.cr301_eventname || '';
+    name.maxLength = 850;
 
     const date = field('Date and time *', el('input'));
     date.type = 'datetime-local';
@@ -325,18 +326,22 @@ function buildEditCard(event) {
 
     const category = field('Category', el('input'));
     category.value = event.cr301_category || '';
+    category.maxLength = 100;
 
     const description = field('Description', el('textarea'));
     description.value = event.cr301_eventdescription || '';
+    description.maxLength = 100;
 
     const cost = field('Cost ($)', el('input'));
     cost.type = 'number';
     cost.min = '0';
     cost.step = '0.01';
+    cost.max = '1000';
     cost.value = event.cr301_eventticketcost != null ? event.cr301_eventticketcost : '';
 
     const venue = field('Location', el('input'));
     venue.value = event.cr301_venuelocation || '';
+    venue.maxLength = 100;
 
     const ticketLink = field('Ticket link (https://...)', el('input'));
     ticketLink.type = 'url';
@@ -352,7 +357,7 @@ function buildEditCard(event) {
         if (!date.value) { error.textContent = 'Date and time are required.'; return; }
 
         const costValue = cost.value === '' ? 0 : Number(cost.value);
-        if (Number.isNaN(costValue) || costValue < 0) { error.textContent = 'Cost must be a number of 0 or more.'; return; }
+        if (Number.isNaN(costValue) || costValue < 0 || costValue > 1000) { error.textContent = 'Cost must be a number from 0 to 1000.'; return; }
 
         const linkInput = ticketLink.value.trim();
         const linkValue = linkInput ? safeTicketUrl(linkInput) : '';
