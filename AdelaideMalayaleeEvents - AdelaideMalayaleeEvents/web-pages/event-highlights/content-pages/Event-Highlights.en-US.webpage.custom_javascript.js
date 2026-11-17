@@ -15,12 +15,6 @@ var events = (window.eventsData || [])
 // Adds a leading zero: pad(5) -> "05"
 function pad(n) { return n.toString().padStart(2, "0"); }
 
-// Ticket price for display: 0 or empty -> "Free", 12.5 -> "$12.50"
-function formatPrice(price) {
-  const amount = Number(price) || 0;
-  return amount === 0 ? "Free" : "$" + amount.toFixed(2);
-}
-
 // ===== TICKET LINK =====
 // Ticketing sites we link to. A link to any other site is never shown.
 // KEEP THIS LIST THE SAME in Contact Us and Admin Dashboard.
@@ -276,7 +270,7 @@ function renderEvents() {
       <p><strong>Time:</strong> ${e.time}</p>
       <p><strong>Venue:</strong> ${e.venue}</p>
       <p><strong>Category:</strong> ${e.category}</p>
-      <p><strong>Price:</strong> ${formatPrice(e.price)}</p>
+      <p><strong>Price:</strong> $${e.price}</p>
     `;
 
     // "Get tickets" goes to the event's ticketing site; events without a link get no button
@@ -830,7 +824,7 @@ function makeGalleryCard(row) {
   const description = addGalleryLine(card, 'Description', row.cr301_eventdescription || '');
   description.className = 'event-description';
 
-  const price = addGalleryText(card, 'div', formatPrice(row.cr301_eventticketcost));
+  const price = addGalleryText(card, 'div', '$' + (row.cr301_eventticketcost || 0));
   price.className = 'event-price';
 
   const ticketLink = makeTicketLink(row.cr301_eventlink);
