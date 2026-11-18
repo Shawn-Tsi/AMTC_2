@@ -784,7 +784,7 @@ h1.eh-title::after {
   width: 144px;
   height: 144px;
   margin: 0;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .event-thumb:disabled {
