@@ -467,7 +467,7 @@ h2, .calendar-title {
 .pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin: 20px 0; }
 .no-results { text-align: center; padding: 20px; }
 .btn:disabled { opacity: 0.5; cursor: default; }
-.event-map { display: block; width: 100%; height: 260px; border: 1px solid #e5e7eb; border-radius: 16px; margin-top: 14px; background: #f3f4f6; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); }
+.event-map { display: block; width: 100%; height: 160px; border: 1px solid #e5e7eb; border-radius: 16px; margin-top: 14px; background: #f3f4f6; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); }
 
 /* ---------- "Get tickets" link to the event's ticketing site ---------- */
 .ticket-btn {
@@ -766,8 +766,8 @@ h1.eh-title::after {
 }
 
 .event-thumb {
-  width: 144px;
-  height: 144px;
+  width: 100%;
+  height: 320px;
   padding: 0;
   margin: 8px 0;
   display: flex;
@@ -775,19 +775,20 @@ h1.eh-title::after {
   justify-content: center;
   border: none;
   border-radius: 6px;
-  background: none;
+  background: #f6efe6;
   overflow: hidden;
   cursor: pointer;
 }
 
 .event-thumb .event-flyer {
-  width: 144px;
-  height: 144px;
+  width: 100%;
+  height: 100%;
   margin: 0;
   object-fit: contain;
 }
 
 .event-thumb:disabled {
+  height: 80px;
   background: #f6efe6 !important;
   color: #6b5a4e !important;
   border: 1px dashed #c7b3a2 !important;

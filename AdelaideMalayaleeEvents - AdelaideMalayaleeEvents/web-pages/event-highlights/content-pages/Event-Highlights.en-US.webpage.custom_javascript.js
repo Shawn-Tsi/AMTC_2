@@ -905,6 +905,7 @@ function makeGalleryCard(row) {
 function showThumb(thumb, src, row){
   thumb.textContent = '';
   const img = document.createElement('img');
+  img.loading = 'lazy';// only load the picture when the card is newar the screen
   img.src = src;
   img.alt ='Picture of ' + row.cr301_eventname;
   img.className = 'event-flyer';
