@@ -860,7 +860,7 @@ function makeGalleryCard(row) {
   card.appendChild(thumb);
   // when the event has a flyer, then the button show the flyer
   if(row.cr301_flyer){
-    showThumb(thumb, 'data:image/jpeg;base64,' + row.cr301_flyer, row);
+    showThumb(thumb, '/_api/cr301_eventslists(' + row.cr301_eventslistid + ')/cr301_flyer/$value?size=full', row);
   }else{
     loadFirstPhoto(row, thumb);
   }
@@ -940,8 +940,8 @@ function loadFirstPhoto(row, thumb){
   function onFirstPhoto(data){
     if(data.value.length > 0){
       const photoId = data.value[0].cr301_eventphotoid;
-      //$value with no ?size=full returns the small 144x144 copy
-      showThumb(thumb,'/_api/cr301_eventphotos(' + photoId + ')/cr301_photo/$value', row);
+      //return the full image
+      showThumb(thumb,'/_api/cr301_eventphotos(' + photoId + ')/cr301_photo/$value?size=full', row);
     }
   }
 
