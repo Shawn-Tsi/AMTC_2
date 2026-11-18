@@ -15,6 +15,62 @@ var events = (window.eventsData || [])
 // Adds a leading zero: pad(5) -> "05"
 function pad(n) { return n.toString().padStart(2, "0"); }
 
+// ===== TICKET LINK =====
+// Ticketing sites we link to. A link to any other site is never shown.
+// KEEP THIS LIST THE SAME in Contact Us and Admin Dashboard.
+// Subdomains count too: "www.eventbrite.com.au" matches "eventbrite.com.au".
+const TICKET_SITES = [
+  "eventbrite.com", "eventbrite.com.au",
+  "trybooking.com",
+  "humanitix.com",
+  "ticketek.com.au",
+  "ticketmaster.com.au",
+  "moshtix.com.au",
+  "oztix.com.au",
+  "eventfinda.com.au"
+];
+
+// Returns the safe, normalised link, or null if it must not be shown.
+// This check runs on every page view, so even a link that got into the database
+// some other way (e.g. a direct Web API call) is never displayed.
+function safeTicketUrl(url) {
+  if (typeof url !== "string") return null;
+  url = url.trim();
+  // plain ASCII only, no spaces or backslashes: blocks hidden characters, look-alike letters and parser tricks
+  if (!url || url.length > 500 || !/^[\x21-\x5b\x5d-\x7e]+$/.test(url)) return null;
+  let parsed;
+  try { parsed = new URL(url); } catch (e) { return null; }
+  if (parsed.protocol !== "https:") return null;              // no http:, javascript:, data: ...
+  if (parsed.username || parsed.password) return null;        // no "https://eventbrite.com@evil.com" tricks
+  if (parsed.port) return null;                               // no unusual ports
+  const host = parsed.hostname.toLowerCase();
+  const allowed = TICKET_SITES.some(function (site) {
+    return host === site || host.endsWith("." + site);
+  });
+  return allowed ? parsed.href : null;
+}
+
+// Builds a "Get tickets" link to the event's ticketing site,
+// or returns null when the event has no safe link.
+function makeTicketLink(url) {
+  if (!url) return null;
+  // The calendar data comes through Liquid's escape filter, which turns & into &amp;.
+  // A textarea decodes those entities back into the real URL.
+  const decoder = document.createElement("textarea");
+  decoder.innerHTML = url;
+  const clean = safeTicketUrl(decoder.value);
+  if (!clean) return null;
+
+  const link = document.createElement("a");
+  link.href = clean;
+  link.target = "_blank";                  // open the ticketing site in a new tab
+  link.rel = "noopener noreferrer";        // the ticketing site can't control this page
+  link.className = "ticket-btn";
+  link.textContent = "Get tickets";
+  link.onclick = function (e) { e.stopPropagation(); };   // don't trigger the card's own click
+  return link;
+}
+
 // Turns a Date into "yyyy-MM-dd" text (not used at the moment)
 function dateKey(d) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -208,7 +264,6 @@ function renderEvents() {
   filtered.forEach(e => {
     const div = document.createElement("div");
 
-    // The Buy button is a placeholder: it only shows an alert for now
     div.innerHTML = `
       <h4>${e.name}</h4>
       <p><strong>Date:</strong> ${new Date(e.date).toLocaleDateString()}</p>
@@ -216,8 +271,11 @@ function renderEvents() {
       <p><strong>Venue:</strong> ${e.venue}</p>
       <p><strong>Category:</strong> ${e.category}</p>
       <p><strong>Price:</strong> $${e.price}</p>
-      <button onclick="alert('Ticket for ${e.name}')">Buy</button>
     `;
+
+    // "Get tickets" goes to the event's ticketing site; events without a link get no button
+    const ticketLink = makeTicketLink(e.ticketUrl);
+    if (ticketLink) div.appendChild(ticketLink);
 
     div.style.border = "1px solid #ddd";
     div.style.padding = "10px";
@@ -352,30 +410,21 @@ document.getElementById("filterPrice").onchange = renderEvents;
 
 //*********safeAjax Helper from contact-us JS*********
 function safeAjax(options, onSuccess, onError){
-   // options: an object contains later request settings
-   // $.ajax(options) reads these settings to build the request.
-   // onSuccess: a function runs when the save works
-   // onError: when failed
-   // when token arrive, this function runs
    function sendWithToken(token){
-    try{// try-catch: .$ failed to load
-    // write token into request
-    // options.headers created a new property "headers" in options
-    // {} create an empty object under that field
-    options.headers ={};
-    // in the empty object, create a property "__RequestVerificationToken'
-    // assign with the token fetched
-    options.headers['__RequestVerificationToken'] = token;
-    //build request by the settings 
-    const saveRequest = $.ajax(options);
-    // saved by the server? yes: call onSuccess(), no: display the message
-    saveRequest.done(onSuccess);// 
-    saveRequest.fail(onError);//
-    }catch(err){// when $.ajax(options) crash
+    try{
+
+      options.headers ={};
+      options.headers['__RequestVerificationToken'] = token;
+      const saveRequest = $.ajax(options);
+      // saved by the server? yes: call onSuccess(), no: display the message
+      saveRequest.done(onSuccess);// 
+      saveRequest.fail(onError);//
+      }catch(err){// when $.ajax(options) crash
         console.error('$.ajax() failed to load',err);
         onError(err);
-    }
-}
+      }
+   }
+
    // ask the token 
    const tokenRequest = shell.getTokenDeferred(); 
    // token returned? yes: create the API with it, no: display error 
@@ -403,40 +452,217 @@ const applyFiltersBtn = document.getElementById('applyFiltersBtn');
 const clearFiltersBtn = document.getElementById('clearFiltersBtn');
 const prevPageBtn = document.getElementById('prevPageBtn');
 const nextPageBtn = document.getElementById('nextPageBtn');
+const signedIn = document.getElementById('gallerySignedIn').getAttribute('data-signed-in') === 'yes';
+const photoInput = document.getElementById('photoInput');
+let photoEventId = '';      // which event the chosen photos belong to
+let photoEventName = '';
 
-//*******PART 2's HELPERs ****************************
+// same checks as the flyer: JPG or PNG, at most 5 MB
+function photoProblem(file){
 
-// xml helper to prevent special characters from affecting xml
-function xmlEscape(text){
-  let safe = String(text);
-  safe = safe.replaceAll('&', '&amp;');
-  safe = safe.replaceAll('<', '&lt;');
-  safe = safe.replaceAll('>', '&gt;');
-  safe = safe.replaceAll('"', '&quot;');
-  safe = safe.replaceAll("'", '&apos;');
-  return safe;
-}
-
-// For the period when the admin modified the the name(s) of category 
-// but the user has loaded the older version. 
-function isCategoryKnown(name){
-  for(let i = 0;i < galleryCategories.length; i++){
-    if(galleryCategories[i] === name){
-      return true;
-    }
+  if(file.type !== 'image/jpeg' && file.type !== 'image/png'){
+    return 'must be a JPG or PNG image.';
   }
-  return false;
+  if(file.size > 5 * 1024 * 1024){
+    return 'must be 5 MB or smaller.';
+  }
+  return '';
+}
+// called by a card's "Add photos" button
+function chooseFilesFor(row){
+  photoEventId = row.cr301_eventslistid;
+  photoEventName = row.cr301_eventname;
+  photoInput.value = '';     // so choosing the same file again still counts as a change
+  photoInput.click();        // opens the file picker
 }
 
-// for sorting, convert the selected sorting option into FetchXML tags
-function getSortOrderXML(sort){
-  for(let i=0;i<GALLERY_SORTS.length; i++){
-    if(GALLERY_SORTS[i].value === sort){
-      return GALLERY_SORTS[i].order;//read the fetchXML filed
+// runs after the person picks files
+photoInput.onchange = function(){
+    const files = photoInput.files;
+    if(files.length > 5){
+      galleryStatusEl.textContent = 'Please choose at most 5 photos at a time.';
+      return;
     }
+    for(let i = 0; i < files.length; i++){
+      const problem = photoProblem(files[i]);
+        if(problem !== ''){
+          galleryStatusEl.textContent = files[i].name + ' ' + problem;
+          return;
+        }
+    }
+    uploadPhoto(files, 0);
+};
+
+// uploads files[index], then calls itself for the next one
+function uploadPhoto(files, index){
+
+  if(index >= files.length){
+    galleryStatusEl.textContent = files.length + ' photo(s) added. Thank you!';
+    return;
   }
-  return GALLERY_SORTS[0].order;// the default 
-}
+  galleryStatusEl.textContent = 'Uploading photo ' + (index + 1) + ' of ' + files.length + '...';
+  
+  const reader = new FileReader();
+  reader.onload = function(){
+    const dataUrl = reader.result;
+    const record = {
+      cr301_name: photoEventName + ' photo',
+      cr301_photo: dataUrl.substring(dataUrl.indexOf(',') + 1)
+    };
+    // the name has "@" and "." in it, so it needs square brackets, not a dot
+    record['cr301_Event@odata.bind'] = '/cr301_eventslists(' + photoEventId + ')';
+    const settings = {
+      type: 'POST',
+      url: '/_api/cr301_eventphotos',
+      contentType: 'application/json',
+      data: JSON.stringify(record)
+    };
+    
+    // handler 1: when this photo is saved: upload the next one
+    function onPhotoSaved(){
+      uploadPhoto(files, index + 1);
+    }
+
+    // handler 2: when this photo fails: stop and tell the user which one
+    function onPhotoFailed(xhr){
+      console.error('Photo upload failed: ', xhr.status, xhr.responseText);
+      galleryStatusEl.textContent = 'Sorry, photo ' + (index + 1) + ' could not be added. Please try again.';
+    }
+    safeAjax(settings, onPhotoSaved, onPhotoFailed);
+  };
+
+    reader.readAsDataURL(files[index]);
+  }
+
+  // Photo viewer: a list of image addresses and which one is showing
+  const viewerEl = document.getElementById('photoViewer');
+  const viewerImg = document.getElementById('viewerImg');
+  const viewerCount = document.getElementById('viewerCount');
+  let viewerUrls = [];
+  let viewerIndex = 0;
+
+  function showViewerImage(){
+    viewerImg.src = viewerUrls[viewerIndex];
+    viewerCount.textContent = (viewerIndex + 1) + ' / ' + viewerUrls.length;
+  }
+
+  function openViewer(urls){
+    viewerUrls = urls;
+    viewerIndex = 0;
+    viewerEl.hidden = false;
+    if(urls.length === 0){
+      viewerImg.removeAttribute('src');
+      viewerCount.textContent = 'No photos yet';
+      return;
+    }
+    showViewerImage();
+  }
+
+  // step is -1 (back) or 1 (forward); going past either end wraps round
+  function moveViewer(step){
+    if(viewerUrls.length === 0){
+      return;
+    }
+    viewerIndex = viewerIndex + step;
+    if(viewerIndex < 0){
+      viewerIndex = viewerUrls.length - 1;
+    }
+    if(viewerIndex >= viewerUrls.length){
+      viewerIndex = 0;
+    }
+    showViewerImage();
+  }
+
+  document.getElementById('viewerPrev').onclick = function(){ moveViewer(-1); };
+  document.getElementById('viewerNext').onclick = function(){ moveViewer(1); };
+  document.getElementById('viewerClose').onclick = function(){ viewerEl.hidden = true; };
+
+  function loadPhotos(row){
+    
+    // step 1. prepare
+    const eventId = row.cr301_eventslistid;
+    const urls = [];
+
+    // step 2. add flyer, 
+    if(row.cr301_flyer){// does the event have a flyer?
+      // push flyer from event's own row, 1 event, 1 flyer
+      // flyer will be the first in the list
+      urls.push('/_api/cr301_eventslists(' + eventId + ')/cr301_flyer/$value?size=full');
+    }
+
+    // step 3. build string for fetching photos by the event's id
+    const xml = 
+    '<fetch>' +
+      '<entity name="cr301_eventphoto">' +
+          '<attribute name="cr301_eventphotoid" />' +
+          '<order attribute="createdon" />' +
+          '<filter type="and">' +
+            '<condition attribute="cr301_event" operator="eq" value="' + xmlEscape(eventId) + '" />' +
+            '<condition attribute="statecode" operator="eq" value="0" />' +
+          '</filter>' +
+      '</entity>' +
+    '</fetch>';
+
+    // step 4. build the request based on the string
+    // a GET request
+    const settings = {
+      type : 'GET',
+      url: '/_api/cr301_eventphotos?fetchXml=' + encodeURIComponent(xml)
+    };
+    
+    // step 5-handler1: what to do when the list arrived
+    function onPhotosLoaded(data){
+      for(let i = 0; i < data.value.length; i++){
+        const photoId = data.value[i].cr301_eventphotoid;
+        const photoUrl = '/_api/cr301_eventphotos(' + photoId + ')/cr301_photo/$value?size=full';
+        urls.push(photoUrl);
+      }
+      openViewer(urls);
+    }
+
+    // step 5- handler2: what to do when the list failed to be fetched
+    function onPhotosFailed(xhr){
+      console.error('Photos could not be loaded: ', xhr.status);
+      openViewer(urls);     // still show the flyer, if there is one
+    }
+
+    // step 5. send the request, register the handler for each case
+    safeAjax(settings, onPhotosLoaded, onPhotosFailed);
+  }
+
+  //*******PART 2's HELPERs ****************************
+
+  // xml helper to prevent special characters from affecting xml
+  function xmlEscape(text){
+    let safe = String(text);
+    safe = safe.replaceAll('&', '&amp;');
+    safe = safe.replaceAll('<', '&lt;');
+    safe = safe.replaceAll('>', '&gt;');
+    safe = safe.replaceAll('"', '&quot;');
+    safe = safe.replaceAll("'", '&apos;');
+    return safe;
+  }
+
+  // For the period when the admin modified the the name(s) of category 
+  // but the user has loaded the older version. 
+  function isCategoryKnown(name){
+    for(let i = 0;i < galleryCategories.length; i++){
+      if(galleryCategories[i] === name){
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // for sorting, convert the selected sorting option into FetchXML tags
+  function getSortOrderXML(sort){
+    for(let i=0;i<GALLERY_SORTS.length; i++){
+      if(GALLERY_SORTS[i].value === sort){
+        return GALLERY_SORTS[i].order;//read the fetchXML filed
+      }
+    }
+    return GALLERY_SORTS[0].order;// the default 
+  }
 
 
 //************END of HELPERs */
@@ -444,6 +670,30 @@ function getSortOrderXML(sort){
 //*******PART 2's Functions ******************
 
 // --------Category SECTION-------------
+
+// handler 1 for loadCategories()
+function onCategoriesLoaded(data){
+  // called when result came back
+  const select = document.getElementById('f_category');// select the drop down
+  for(let i = 0; i < data.value.length; i++){
+    const name = data.value[i].cr301_category;
+    galleryCategories.push(name);
+
+    // create option to HTML
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+  }
+  loadGallery();// when ready, load the gallery page
+}
+
+// handler 2 for loadCategories()
+function onCategoriesFailed(err){
+  console.error('Categories could not be loaded');
+  loadGallery();// load the gallery without category choices
+}
+
 // create API request, ask for each category and fill in the drop down
 function loadCategories(){
   const xml =
@@ -466,26 +716,8 @@ function loadCategories(){
     safeAjax(settings, onCategoriesLoaded, onCategoriesFailed);
 }
 
-function onCategoriesLoaded(data){
-  // called when result came back
-  const select = document.getElementById('f_category');// select the drop down
-  for(let i = 0; i < data.value.length; i++){
-    const name = data.value[i].cr301_category;
-    galleryCategories.push(name);
 
-    // create option to HTML
-    const option = document.createElement('option');
-    option.value = name;
-    option.textContent = name;
-    select.appendChild(option);
-  }
-  loadGallery();// when ready, load the gallery page
-}
 
-function onCategoriesFailed(err){
-  console.error('Categories could not be loaded');
-  loadGallery();// load the gallery without category choices
-}
 //---------END of Category-Part 2----------
 
 //--------Sorting SECTION----------------------
@@ -547,25 +779,15 @@ function buildGalleryFetchXml() {
                '<attribute name="cr301_category" />' +
                '<attribute name="cr301_eventticketcost" />' +
                '<attribute name="cr301_venuelocation" />' +
+               '<attribute name="cr301_eventlink" />' +
+               '<attribute name="cr301_flyer" />' +
                orderXml +
                '<filter type="and">' + conditionsXml + '</filter>' +
              '</entity>' +
            '</fetch>';
 }
-
-// ask the Web API for one page of events
-function loadGallery() {
-  setGalleryBusy(true);
-  galleryStatusEl.textContent = 'Loading events...';
-
-  const settings = {
-    type: 'GET',
-    url: '/_api/cr301_eventslists?fetchXml=' + encodeURIComponent(buildGalleryFetchXml())
-  };
-  safeAjax(settings, onGalleryLoaded, onGalleryFailed);
-}
-
-// when the server answered with up to 6 events
+ 
+// handler 1 for loadGallery(), when the server answered with up to 6 events
 function onGalleryLoaded(data) {
   setGalleryBusy(false);
 
@@ -586,7 +808,7 @@ function onGalleryLoaded(data) {
   showGalleryPager(total, more);                
 }
 
-// when the request failed (no token, server error, no internet...)
+// handler 2 for loadGallery(): when the request failed (no token, server error, no internet...)
 function onGalleryFailed(err) {
   setGalleryBusy(false);
   console.error('Gallery could not be loaded', err);
@@ -594,12 +816,30 @@ function onGalleryFailed(err) {
   galleryInfoEl.textContent = '';
   galleryStatusEl.textContent = 'Sorry, the events could not be loaded. Please refresh the page.';
 }
+// ask the Web API for one page of events
+function loadGallery() {
+  setGalleryBusy(true);
+  galleryStatusEl.textContent = 'Loading events...';
+
+  const settings = {
+    type: 'GET',
+    url: '/_api/cr301_eventslists?fetchXml=' + encodeURIComponent(buildGalleryFetchXml())
+  };
+  safeAjax(settings, onGalleryLoaded, onGalleryFailed);
+}
+
+
+
+
 
 // One event → one card element
 function makeGalleryCard(row) {
+
+  // step 1. read the date
   const iso = row.cr301_eventdate;          // "2026-06-11T19:00:00Z"
   const day = iso.substring(0, 10);         // "2026-06-11"
 
+  // step 2. make an empty card, store the day, define the click jump
   const card = document.createElement('div');
   card.className = 'event-card';
   card.setAttribute('data-date', day);
@@ -607,39 +847,128 @@ function makeGalleryCard(row) {
       goToEventDate(card);                  // jump to the calendar
   };
 
+  // step 3. add event name as title
   addGalleryText(card, 'h3', row.cr301_eventname);
+  
+  // Step 4. when the event has a flyer
+  // dataverse sends a small square copy as base64 text
+  const thumb = document.createElement('button');
+  thumb.type = 'button';
+  thumb.className = 'event-thumb';
+  thumb.disabled = true;// the button starts disabled
+  thumb.textContent ='No photos yet';
+  card.appendChild(thumb);
+  // when the event has a flyer, then the button show the flyer
+  if(row.cr301_flyer){
+    showThumb(thumb, 'data:image/jpeg;base64,' + row.cr301_flyer, row);
+  }else{
+    loadFirstPhoto(row, thumb);
+  }
+
+  // step 5. the information block 1, no CSS needed, don't store returned value <p>
   addGalleryLine(card, 'Date', formatGalleryDay(day));
   addGalleryLine(card, 'Time', formatGalleryTime(iso));
   addGalleryLine(card, 'Venue', row.cr301_venuelocation || 'N/A');
   addGalleryMap(card, row.cr301_venuelocation);   // Google map
   addGalleryLine(card, 'Category', row.cr301_category || 'General');
 
+  // step 6. the information block 2, need CSS, therefore store returned value <p>
   const description = addGalleryLine(card, 'Description', row.cr301_eventdescription || '');
   description.className = 'event-description';
-
   const price = addGalleryText(card, 'div', '$' + (row.cr301_eventticketcost || 0));
   price.className = 'event-price';
 
+  // step 7. Ticket link
+  const ticketLink = makeTicketLink(row.cr301_eventlink);
+  if (ticketLink) card.appendChild(ticketLink);
+  
+
+  // step 8. for signed in users, add photos, same shape as step 8
+  if (signedIn) {
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'btn';
+    addBtn.textContent = 'Add photos';
+    addBtn.onclick = function(event){
+      event.stopPropagation();
+      chooseFilesFor(row);
+    };
+    card.appendChild(addBtn);
+  }
+
+  // step 9. Finally return the card
   return card;
+}
+
+// helper 1 for step 4 of makeGalleryCard(row)  
+// put the picture into card's picture button
+function showThumb(thumb, src, row){
+  thumb.textContent = '';
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt ='Picture of ' + row.cr301_eventname;
+  img.className = 'event-flyer';
+  thumb.appendChild(img);
+  thumb.disabled = false;
+  thumb.title = 'See all pictures';
+  thumb.onclick = function (event){
+    event.stopPropagation(); // prevent it from going to card.onclick
+    loadPhotos(row); 
+  };
+}
+
+// helper 2 for step 4 of makeGalleryCard(row)
+// when no flyer, put the oldest photo, keep the placeholder if no photo
+function loadFirstPhoto(row, thumb){
+  const xml = 
+  '<fetch count="1">' +
+    '<entity name="cr301_eventphoto">' +
+      '<attribute name="cr301_eventphotoid" />' +
+      '<order attribute="createdon" />' +
+      '<filter type="and">' +
+        '<condition attribute="cr301_event" operator="eq" value="' + xmlEscape(row.cr301_eventslistid) + '" />' +
+        '<condition attribute="statecode" operator="eq" value="0" />' +
+      '</filter>' +
+    '</entity>' +
+  '</fetch>';
+  
+  const settings = {
+    type: 'GET',
+    url: '/_api/cr301_eventphotos?fetchXml=' + encodeURIComponent(xml)
+  };
+  
+  function onFirstPhoto(data){
+    if(data.value.length > 0){
+      const photoId = data.value[0].cr301_eventphotoid;
+      //$value with no ?size=full returns the small 144x144 copy
+      showThumb(thumb,'/_api/cr301_eventphotos(' + photoId + ')/cr301_photo/$value', row);
+    }
+  }
+
+  function onFirstPhotoFailed(xhr){
+    console.error('First photo could not be loaded: ', xhr.status);
+  }
+  safeAjax(settings,onFirstPhoto, onFirstPhotoFailed);
 }
 
 // Add <tag>text</tag> to parent
 function addGalleryText(parent, tag, text) {
-    const el = document.createElement(tag);
-    el.textContent = text;
-    parent.appendChild(el);
-    return el;
+
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
 }
 
 // Add <p><strong>Label: </strong>value</p> to parent
 function addGalleryLine(parent, label, value) {
-    const p = document.createElement('p');
-    const strong = document.createElement('strong');
-    strong.textContent = label + ': ';
-    p.appendChild(strong);
-    p.appendChild(document.createTextNode(value));
-    parent.appendChild(p);
-    return p;
+  const p = document.createElement('p');
+  const strong = document.createElement('strong');
+  strong.textContent = label + ': ';
+  p.appendChild(strong);
+  p.appendChild(document.createTextNode(value));
+  parent.appendChild(p);
+  return p;
 }
 
 // "2026-06-11T19:00:00Z" → "07:00 PM"
@@ -661,7 +990,7 @@ function formatGalleryDay(day) {
 // Add a Google Map of the venue to the card. No venue → no map.
 function addGalleryMap(card, venue) {
   if (!venue) {
-      return; // don't map the text "N/A"
+    return; // don't map the text "N/A"
   }
 
   const map = document.createElement('iframe');

@@ -21,6 +21,7 @@ const EVENT_FIELDS = [
     'cr301_category',
     'cr301_eventticketcost',
     'cr301_venuelocation',
+    'cr301_eventlink',
     'statecode',
     'statuscode',
     'cr301_approved'
@@ -121,6 +122,10 @@ function render() {
 
     const list = document.getElementById('admin-event-list');
     list.innerHTML = '';
+    // Studio's design view can bake "display: none" into the list's inline style
+    // (it copies the CSS .event-list:empty rule). Clear it so the cards can show;
+    // the stylesheet still hides the list while it is empty.
+    list.style.removeProperty('display');
 
     if (shown.length === 0) {
         setStatus(search ? 'No events match your search.' : emptyMessage(currentTab));
@@ -175,6 +180,62 @@ function formatDate(iso) {
     });
 }
 
+// Ticketing sites events may link to. A link to any other site is never shown publicly.
+// KEEP THIS LIST THE SAME in Contact Us and Event Highlights.
+// Subdomains count too: "www.eventbrite.com.au" matches "eventbrite.com.au".
+const TICKET_SITES = [
+    'eventbrite.com', 'eventbrite.com.au',
+    'trybooking.com',
+    'humanitix.com',
+    'ticketek.com.au',
+    'ticketmaster.com.au',
+    'moshtix.com.au',
+    'oztix.com.au',
+    'eventfinda.com.au'
+];
+
+// Returns the safe, normalised ticket link, or null if it is not allowed.
+function safeTicketUrl(url) {
+    if (typeof url !== 'string') return null;
+    url = url.trim();
+    // plain ASCII only, no spaces or backslashes: blocks hidden characters, look-alike letters and parser tricks
+    if (!url || url.length > 500 || !/^[\x21-\x5b\x5d-\x7e]+$/.test(url)) return null;
+    let parsed;
+    try { parsed = new URL(url); } catch (e) { return null; }
+    if (parsed.protocol !== 'https:') return null;              // no http:, javascript:, data: ...
+    if (parsed.username || parsed.password) return null;        // no "https://eventbrite.com@evil.com" tricks
+    if (parsed.port) return null;                               // no unusual ports
+    const host = parsed.hostname.toLowerCase();
+    const allowed = TICKET_SITES.some(function (site) {
+        return host === site || host.endsWith('.' + site);
+    });
+    return allowed ? parsed.href : null;
+}
+
+// "Ticket link: <link>" so admins can check it before approving.
+// A link that fails the safety check is shown as plain text (never clickable) with a warning.
+function ticketLinkDetail(url) {
+    const row = el('div', 'event-detail');
+    row.appendChild(el('span', 'event-detail-label', 'Ticket link: '));
+    if (!url) {
+        row.appendChild(el('span', null, '-'));
+        return row;
+    }
+    const safe = safeTicketUrl(url);
+    if (safe) {
+        const link = el('a', null, safe);
+        link.href = safe;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        row.appendChild(link);
+    } else {
+        row.appendChild(el('span', null, url + ' '));
+        row.appendChild(el('strong', 'ticket-link-warning',
+            '⚠ Not an allowed ticketing site. It will NOT be shown to the public. Edit or remove it before approving.'));
+    }
+    return row;
+}
+
 function formatCost(cost) {
     if (cost === null || cost === undefined || Number(cost) === 0) return 'Free';
     return '$' + Number(cost).toFixed(2);
@@ -197,6 +258,7 @@ function buildViewCard(event) {
     card.appendChild(detail('Category', event.cr301_category || '-'));
     card.appendChild(detail('Cost', formatCost(event.cr301_eventticketcost)));
     card.appendChild(detail('Location', event.cr301_venuelocation || '-'));
+    card.appendChild(ticketLinkDetail(event.cr301_eventlink));
     if (event.cr301_eventdescription) {
         card.appendChild(el('p', 'event-description', event.cr301_eventdescription));
     }
@@ -256,6 +318,7 @@ function buildEditCard(event) {
 
     const name = field('Event name *', el('input'));
     name.value = event.cr301_eventname || '';
+    name.maxLength = 850;
 
     const date = field('Date and time *', el('input'));
     date.type = 'datetime-local';
@@ -263,18 +326,28 @@ function buildEditCard(event) {
 
     const category = field('Category', el('input'));
     category.value = event.cr301_category || '';
+    category.maxLength = 100;
 
     const description = field('Description', el('textarea'));
     description.value = event.cr301_eventdescription || '';
+    description.maxLength = 2000;
 
     const cost = field('Cost ($)', el('input'));
     cost.type = 'number';
     cost.min = '0';
     cost.step = '0.01';
+    cost.max = '1000';
     cost.value = event.cr301_eventticketcost != null ? event.cr301_eventticketcost : '';
 
     const venue = field('Location', el('input'));
     venue.value = event.cr301_venuelocation || '';
+    venue.maxLength = 100;
+
+    const ticketLink = field('Ticket link (https://...)', el('input'));
+    ticketLink.type = 'url';
+    ticketLink.maxLength = 500;
+    ticketLink.placeholder = 'https://www.eventbrite.com.au/e/...';
+    ticketLink.value = event.cr301_eventlink || '';
 
     const actions = el('div', 'event-actions');
     const error = el('p', 'event-error');
@@ -284,7 +357,14 @@ function buildEditCard(event) {
         if (!date.value) { error.textContent = 'Date and time are required.'; return; }
 
         const costValue = cost.value === '' ? 0 : Number(cost.value);
-        if (Number.isNaN(costValue) || costValue < 0) { error.textContent = 'Cost must be a number of 0 or more.'; return; }
+        if (Number.isNaN(costValue) || costValue < 0 || costValue > 1000) { error.textContent = 'Cost must be a number from 0 to 1000.'; return; }
+
+        const linkInput = ticketLink.value.trim();
+        const linkValue = linkInput ? safeTicketUrl(linkInput) : '';
+        if (linkInput && !linkValue) {
+            error.textContent = 'Ticket link must start with https:// and be on one of these sites: ' + TICKET_SITES.join(', ') + '.';
+            return;
+        }
 
         changeEvent(card, id, {
             cr301_eventname: name.value.trim(),
@@ -292,7 +372,8 @@ function buildEditCard(event) {
             cr301_category: category.value.trim(),
             cr301_eventdescription: description.value.trim(),
             cr301_eventticketcost: costValue,
-            cr301_venuelocation: venue.value.trim()
+            cr301_venuelocation: venue.value.trim(),
+            cr301_eventlink: linkValue || null      // empty box clears the link
         }, true);
     }));
     actions.appendChild(button('Cancel', 'dash-secondary', function () {

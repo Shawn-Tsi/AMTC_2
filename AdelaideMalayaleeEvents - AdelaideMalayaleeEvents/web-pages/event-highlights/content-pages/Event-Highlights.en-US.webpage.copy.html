@@ -1,7 +1,7 @@
 <div>
 
     <header class="page-header" style="text-align:center; margin-top:40px;">
-      <h1>Event Gallery</h1>
+      <h1 class="eh-title">Event Gallery</h1>
       <p>
         Explore past and upcoming Malayalee events, cultural celebrations,
         and community gatherings.
@@ -24,6 +24,7 @@
     <attribute name="cr301_category"></attribute>
     <attribute name="cr301_eventticketcost"></attribute>
     <attribute name="cr301_venuelocation"></attribute>
+    <attribute name="cr301_eventlink"></attribute>
     <order attribute="cr301_eventdate"></order>
     <filter type="and">
       <condition attribute="statecode" operator="eq" value="0"></condition>
@@ -44,7 +45,8 @@
       "price": {{ event.cr301_eventticketcost | default: 0 }},
       "category": "{{ event.cr301_category | default: 'General' }}",
       "time": "{{ event.cr301_eventdate | date: 'hh:mm tt' }}",
-      "venue": "{{ event.cr301_venuelocation | default: 'N/A' }}"
+      "venue": "{{ event.cr301_venuelocation | default: 'N/A' }}",
+      "ticketUrl": "{{ event.cr301_eventlink | default: '' | escape }}"
     }{% unless forloop.last %},{% endunless %}
     {% endfor %}
   ]`);
@@ -85,6 +87,17 @@
  <main class="gallery-page">
   <p id="galleryStatus" class="no-results" aria-live="polite">Loading events.....</p>
   <section class="events-grid" id="galleryGrid"></section>
+  <!-- Liquid says whether someone is signed in; the file box and viewer start hidden -->
+  <div id="gallerySignedIn" data-signed-in="{% if user %}yes{% endif %}" hidden></div>
+  <input type="file" id="photoInput" accept="image/jpeg, image/png" multiple hidden />
+  <div id="photoViewer" class="photo-viewer" hidden>
+    <button type="button" id="viewerClose" class="viewer-close" aria-label="Close">×</button>
+    <button type="button" id="viewerPrev" class="viewer-arrow" aria-label="Previous photo">‹</button>
+    <img id="viewerImg" alt="Event photo" />
+    <button type="button" id="viewerNext" class="viewer-arrow" aria-label="Next photo">›</button>
+    <p id="viewerCount"></p>
+  </div>
+
   <nav class="pager" aria-label="Event Pages">
     <button type="button" class="btn" id="prevPageBtn" disabled>Previous</button>
     <span id="galleryInfo"></span>
@@ -100,7 +113,7 @@
 <!--====================Calendar Block=======================-->
 <div class="row sectionBlockLayout text-start" style="padding: 8px;">
   <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-    <h1>Event Calendar</h1>
+    <h1 class="eh-title">Event Calendar</h1>
 
     <button
       type="button"

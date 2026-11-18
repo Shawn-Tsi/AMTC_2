@@ -1,0 +1,12 @@
+adx_append: true
+adx_appendto: true
+adx_create: true
+adx_delete: false
+adx_entitylogicalname: cr301_eventphoto
+adx_entityname: Event Photo - signed-in add
+adx_entitypermission_webrole:
+- b96fdda5-ea4d-412b-87a0-aacbef54347f
+adx_entitypermissionid: af5147cc-72e1-f111-84e8-e4fade26c14e
+adx_read: true
+adx_scope: 756150000
+adx_write: false

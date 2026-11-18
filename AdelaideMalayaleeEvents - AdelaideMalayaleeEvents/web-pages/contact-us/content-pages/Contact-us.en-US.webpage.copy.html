@@ -1,16 +1,16 @@
 <div class="container">
-  <h1>Contact Malayalee Events</h1>
+  <h1 class="contact-title">Contact Malayalee Events</h1>
   <!--"novalidate" stops the browser's own pop-ups when necessary fields are empty, 
   and let the JS code run-->
   <form id="contactForm" class="contact-form" novalidate>
     <div class="field-group">
-      <!-- Full Name and Email are prefilled for signed-in users. readonly is convenience, not security. -->
+      <!-- Full Name and Email are prefilled for signed-in users if they have one. JS code locks relevant fields -->
       <label for="name">Full Name</label>
-      <input type="text" id="name" required="" maxlength= "850" value="{% if user %}{{ user.fullname | escape }}{% endif %}" {% if user.fullname != blank %}readonly{% endif %} />
+      <input type="text" id="name" required="" maxlength="850"  value="{% if user %}{{ user.fullname | escape }}{% endif %}" />
     </div>
     <div class="field-group">
       <label for="email">Email</label>
-      <input type="email" id="email" required="" value="{% if user %}{{ user.emailaddress1 | escape }}{% endif %}" {% if user.emailaddress1 != blank %}readonly{% endif %} />
+      <input type="email" id="email" required="" maxlength="100" value="{% if user %}{{ user.emailaddress1 | escape }}{% endif %}" />
     </div>
     <div class="field-group">
       <label for="inquiryType">Type</label
@@ -34,10 +34,10 @@
       <div class="field-group"><label for="eventVenue">Event Venue</label><input type="text" id="eventVenue" />
         <button type="button" id="map-search" class="btn-grad button2" style="cursor: pointer; margin-top: 10px;">Show On Map</button>
         <iframe
-          frameborder="0"
+          title="Map of the event venue"
           id="google-map-frame"
           src="https://maps.google.com/maps?q=Sydney%20Opera%20House&amp;output=embed"
-          style="display: block; max-width: 100%; width: 100%; height: 320px; border-radius: 20px; box-shadow: 0 20px 56px rgba(0,0,0,0.3); margin-top: 16px;"
+          style="border: 0; display: block; max-width: 100%; width: 100%; height: 320px; border-radius: 20px; box-shadow: 0 20px 56px rgba(0,0,0,0.3); margin-top: 16px;"
         ></iframe>
       </div>
       <div class="field-group">
@@ -45,11 +45,26 @@
         <input type="text" id="eventCost" inputmode="decimal" maxlength="10" />
       </div>
       <div class="field-group">
+        <label for="eventTicketLink">Ticket Link (optional)</label>
+        <input type="text" id="eventTicketLink" inputmode="url" maxlength="500" placeholder="https://www.eventbrite.com.au/e/..." />
+      </div>
+      <div class="field-group">
+        <label for="eventFlyer">Flyer (JPG or PNG, up to 5 MB)</label>
+        <!--accept only filters what the file picker shows first. 
+        A person can still choose another file, so the JavaScript checks the type and size again.-->
+        <input type="file" id="eventFlyer" accept="image/jpeg, image/png" />
+      </div>
+      <div class="field-group">
         <label for="eventDetails">Details</label>
         <textarea id="eventDetails" maxlength="2000"></textarea>
       </div>
     </div>
-    <div id="messageGroup" class="field-group"><label for="user_message"><span style="font-weight: normal;">Message</span></label><textarea id="user_message" required=""></textarea></div>
+    <div id="messageGroup" class="field-group">
+      <label for="user_message">
+        <span style="font-weight: normal;">Message</span>
+      </label>
+      <textarea id="user_message" required="" maxlength="2000"></textarea>
+    </div>
     <button id="submit_btn" type="submit">Submit</button>
     <div id="formStatus"></div>
   </form>

@@ -1,3 +1,8 @@
+- adx_description: The viewer filters by the "statecode" and sorts by the "createdon"
+  adx_name: Webapi/cr301_eventphoto/fields
+  adx_sitesettingid: 0526bf58-6fe1-f111-84ea-00224818094b
+  adx_source: 0
+  adx_value: cr301_eventphotoid,cr301_name,cr301_photo,cr301_event,statecode,createdon,cr301_Event
 - adx_name: Webapi/cr301_enquiry/fields
   adx_sitesettingid: 07e0b401-1cc2-f111-aaad-002248e2e87a
   adx_source: 0
@@ -8,7 +13,7 @@
 - adx_name: Webapi/cr301_eventslist/fields
   adx_sitesettingid: 0ca5adcd-1358-f111-bec7-6045bd4017cc
   adx_source: 0
-  adx_value: cr301_eventname,cr301_eventdate,cr301_eventdescription,cr301_category,cr301_eventticketcost,cr301_venuelocation,statecode,statuscode,cr301_approved
+  adx_value: cr301_eventname,cr301_eventdate,cr301_eventdescription,cr301_category,cr301_eventticketcost,cr301_venuelocation,statecode,statuscode,cr301_approved,cr301_eventlink,cr301_flyer
 - adx_description: 'The amount of time the Authentication/LoginThrottling/MaxInvaildAttemptsFromIPAddress are to be within before the IP address has to wait Authentication/LoginThrottling/IpAddressTimeoutTimeSpan. Default: 00:05:00 (5 mins)'
   adx_name: Authentication/LoginThrottling/MaxAttemptsTimeLimitTimeSpan
   adx_sitesettingid: 0d3f1f41-7fec-413e-b849-0a45a3cc4ca8
@@ -139,6 +144,10 @@
     This value should be in the form of name/value pairs, with name and value separated by a colon, and pairs separated by a semicolon. For example: "Forums:adx_communityforum,adx_communityforumthread,adx_communityforumpost;Blogs:adx_blog,adx_blogpost,adx_blogpostcomment".
   adx_name: search/filters
   adx_sitesettingid: af3cd21b-b9c1-4fae-8c63-8d007c99ba66
+- adx_name: Webapi/cr301_eventphoto/enabled
+  adx_sitesettingid: b1b313fe-6ee1-f111-84ea-00224818094b
+  adx_source: 0
+  adx_value: true
 - adx_description: Site setting that determines if the language code is included in the portal URL.
   adx_name: MultiLanguage/DisplayLanguageCodeInURL
   adx_sitesettingid: b3ff08a8-72d4-42ef-a92c-7ae2950223c7

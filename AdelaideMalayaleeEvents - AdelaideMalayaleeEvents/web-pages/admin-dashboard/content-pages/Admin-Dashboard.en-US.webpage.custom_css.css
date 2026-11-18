@@ -191,3 +191,8 @@
 .admin-container .admin-btn.dash-edit      { background-color: #1565c0; color: white; }
 .admin-container .admin-btn.dash-secondary { background-color: #e0e0e0; color: #222; }
 .admin-container .admin-btn.dash-delete    { background-color: white; color: #c62828; border: 1px solid #c62828; }
+
+/* Warning next to a ticket link that is not on the allowed ticketing sites */
+.admin-container .ticket-link-warning {
+    color: #c62828;
+}
