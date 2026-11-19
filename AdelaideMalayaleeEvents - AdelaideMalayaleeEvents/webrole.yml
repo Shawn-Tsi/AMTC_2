@@ -25,3 +25,5 @@
   adx_description: Has control over the system and information being relayed from the organizer to the customer
   adx_name: Admin
   adx_webroleid: f566f785-cf51-f111-bec7-6045bd4017cc
+  statecode: 1
+  statuscode: 2
