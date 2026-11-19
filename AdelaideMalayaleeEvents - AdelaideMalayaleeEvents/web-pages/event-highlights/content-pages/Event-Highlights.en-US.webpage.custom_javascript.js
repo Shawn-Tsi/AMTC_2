@@ -71,10 +71,11 @@ function makeTicketLink(url) {
   return link;
 }
 
-// Turns a Date into "yyyy-MM-dd" text (not used at the moment)
+/* Turns a Date into "yyyy-MM-dd" text (not used at the moment)
 function dateKey(d) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 }
+*/
 
 // Returns the events that fall on the same day as d (time is ignored)
 function getEventsForDate(d) {
@@ -643,17 +644,6 @@ function uploadPhoto(files, index){
     return safe;
   }
 
-  // For the period when the admin modified the the name(s) of category 
-  // but the user has loaded the older version. 
-  function isCategoryKnown(name){
-    for(let i = 0;i < galleryCategories.length; i++){
-      if(galleryCategories[i] === name){
-        return true;
-      }
-    }
-    return false;
-  }
-
   // for sorting, convert the selected sorting option into FetchXML tags
   function getSortOrderXML(sort){
     for(let i=0;i<GALLERY_SORTS.length; i++){
@@ -796,15 +786,19 @@ function onGalleryLoaded(data) {
   const more = data['@Microsoft.Dynamics.CRM.morerecords'];
 
   galleryGridEl.innerHTML = '';                 // remove the old cards
+
+  // empty list: show a message and reset the pager instead.
+  if (rows.length === 0) {
+    galleryStatusEl.textContent = 'No events match these filters.';
+    showGalleryPager(total, more);
+    return;
+  } 
   for (let i = 0; i < rows.length; i++) {
-      galleryGridEl.appendChild(makeGalleryCard(rows[i]));
+    galleryGridEl.appendChild(makeGalleryCard(rows[i]));
   }
 
-  if (rows.length === 0) {
-      galleryStatusEl.textContent = 'No events match these filters.';
-  } else {
-      galleryStatusEl.textContent = '';
-  }
+  galleryStatusEl.textContent = '';
+  
   showGalleryPager(total, more);                
 }
 
