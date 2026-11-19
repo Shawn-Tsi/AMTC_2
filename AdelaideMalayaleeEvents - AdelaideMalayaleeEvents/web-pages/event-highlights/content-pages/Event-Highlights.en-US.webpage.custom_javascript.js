@@ -534,22 +534,29 @@ function uploadPhoto(files, index){
     reader.readAsDataURL(files[index]);
   }
 
-  // Photo viewer: a list of image addresses and which one is showing
-  const viewerEl = document.getElementById('photoViewer');
-  const viewerImg = document.getElementById('viewerImg');
+  // Photo viewer: a <div> that starts hidden; clicking a thumbnail shows it
+  // it uses an array of image addresses as src of <img>
+  // "thumb.onclick" in makeGalleryCard() calls loadPhotos(), 
+  // loadPhotos() builds the urls list, then calls openViewer(urls)
+  // openViewer(urls) calls showViewerImage()
+  
+  const viewerEl = document.getElementById('photoViewer');// the outer <div>
+  const viewerImg = document.getElementById('viewerImg'); // the <img> 
   const viewerCount = document.getElementById('viewerCount');
   let viewerUrls = [];
   let viewerIndex = 0;
 
   function showViewerImage(){
+    // set which image the <img> should show, works as HTML attribute 'src'
     viewerImg.src = viewerUrls[viewerIndex];
+    // show the image number among all being displayed: e.g. 1/5 
     viewerCount.textContent = (viewerIndex + 1) + ' / ' + viewerUrls.length;
   }
 
   function openViewer(urls){
     viewerUrls = urls;
-    viewerIndex = 0;
-    viewerEl.hidden = false;
+    viewerIndex = 0;// start from the first photo
+    viewerEl.hidden = false;// <div> photo-viewer turned visible
     if(urls.length === 0){
       viewerImg.removeAttribute('src');
       viewerCount.textContent = 'No photos yet';
@@ -850,8 +857,7 @@ function makeGalleryCard(row) {
   // step 3. add event name as title
   addGalleryText(card, 'h3', row.cr301_eventname);
   
-  // Step 4. when the event has a flyer
-  // dataverse sends a small square copy as base64 text
+  // Step 4. when the event has a flyer, show flyer, if not show the oldest image
   const thumb = document.createElement('button');
   thumb.type = 'button';
   thumb.className = 'event-thumb';
@@ -883,7 +889,7 @@ function makeGalleryCard(row) {
   if (ticketLink) card.appendChild(ticketLink);
   
 
-  // step 8. for signed in users, add photos, same shape as step 8
+  // step 8. for signed in users, add photos
   if (signedIn) {
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
@@ -905,7 +911,7 @@ function makeGalleryCard(row) {
 function showThumb(thumb, src, row){
   thumb.textContent = '';
   const img = document.createElement('img');
-  img.loading = 'lazy';// only load the picture when the card is newar the screen
+  img.loading = 'lazy';// only load the picture when the card is near the screen
   img.src = src;
   img.alt ='Picture of ' + row.cr301_eventname;
   img.className = 'event-flyer';

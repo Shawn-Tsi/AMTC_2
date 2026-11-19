@@ -82,9 +82,10 @@
   <button type="button" class="btn" id="clearFiltersBtn">Clear</button>
 </form>
 <!--End of the filter form-->
-<!---Galary Grids area======-->
+<!---Gallery Grids area======-->
 <div>
  <main class="gallery-page">
+  <!--aria-live: an accessibility attribute, it tells screen readers to read this text aloud whenever JavaScript changes it-->
   <p id="galleryStatus" class="no-results" aria-live="polite">Loading events.....</p>
   <section class="events-grid" id="galleryGrid"></section>
   <!-- Liquid says whether someone is signed in; the file box and viewer start hidden -->
@@ -93,6 +94,7 @@
   <div id="photoViewer" class="photo-viewer" hidden>
     <button type="button" id="viewerClose" class="viewer-close" aria-label="Close">×</button>
     <button type="button" id="viewerPrev" class="viewer-arrow" aria-label="Previous photo">‹</button>
+    <!--alt: the text description, for screen reader of those in need, and for the cases when the image failed to display-->
     <img id="viewerImg" alt="Event photo" />
     <button type="button" id="viewerNext" class="viewer-arrow" aria-label="Next photo">›</button>
     <p id="viewerCount"></p>
@@ -105,7 +107,7 @@
   </nav>
  </main>
 </div>
-<!--End of galary grid area-->
+<!--End of gallery grid area-->
 <!--======End of Event Gallery======================-->
 
 
