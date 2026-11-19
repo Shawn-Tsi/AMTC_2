@@ -384,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Event date is required
             if(!dateValue){
-                showError('Please choose the event date and time');
+                showError('Please choose the event date and time.');
                 document.getElementById('eventDate').focus();
                 return;
             }
