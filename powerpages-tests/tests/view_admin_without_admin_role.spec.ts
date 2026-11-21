@@ -1,5 +1,7 @@
 
 import { test, expect } from '@playwright/test';
+import { loginAsNormalUser } from './auth_helpers';
+
 
 // Testcase 2:
 // A logged-in normal user without the Admin role
@@ -9,25 +11,12 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.M365_PAGE_URL;
 const ADMIN_DASHBOARD_PATH = '/Admin-Dashboard';
-const USER_EMAIL = process.env.POWER_PAGES_TEST_USER_EMAIL;
-const USER_PASSWORD = process.env.POWER_PAGES_TEST_USER_PASSWORD;
 
 test.describe('View admin dashboard without admin role', () => {
     test.setTimeout(600000); // 10 min
     test('Normal users without Admin role should be denied access', async ({ page }) => {
 
-        // Sign in use test user accout, don't have admin role
-        if (!USER_EMAIL || !USER_PASSWORD) {
-            throw new Error('Test user credentials are missing in .env');
-        }
-
-        await page.goto(`${BASE_URL}/SignIn`);
-        await page.locator('#Username').fill(USER_EMAIL);
-        await page.locator('#PasswordValue').fill(USER_PASSWORD);
-        await page.locator('#submit-signin-local').click();
-
-        // Verify successful login
-        await expect(page.locator('#Username')).toBeHidden({timeout: 5000});
+        await loginAsNormalUser(page);
 
         // Try to access Admin Dashboard
         await page.goto(`${BASE_URL}${ADMIN_DASHBOARD_PATH}`);

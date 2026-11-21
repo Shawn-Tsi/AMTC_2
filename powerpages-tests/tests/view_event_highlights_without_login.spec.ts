@@ -11,19 +11,25 @@ const BASE_URL = process.env.M365_PAGE_URL;
 const EVENT_HIGHLIGHTS_PATH = '/Event-Highlights/';
 
 test.describe('View Event Highlights without login', () => {
+    test.setTimeout(600000); // 10 min
     test('Anonymous users should not see the Add photos button', async ({ page }) => {
+
 
         if (!BASE_URL) {
             throw new Error('M365_PAGE_URL is missing in .env');
         }
 
-        // Clear authentication state to simulate an anonymous user
-        await page.context().clearCookies();
-
         // Visit the public Event Highlights page
         await page.goto(`${BASE_URL}${EVENT_HIGHLIGHTS_PATH}`);
 
         await page.waitForLoadState('domcontentloaded');
+
+        // Waiting for text "Loading events..." to disappear.
+        await page.waitForSelector('text=Loading events...', { state: 'hidden' });
+
+        // Waiting for div with id "galleryGrid" to be visible, and it should contain at least one child div with class "event-card". This is to ensure that the gallery has loaded before we check for the Add photos button.
+        await page.waitForSelector('#galleryGrid', { state: 'visible' });
+        await page.waitForSelector('#galleryGrid .event-card', { state: 'visible' });
 
         // Verify that the Add photos button is not visible
         const addPhotosButton = page.getByRole('button', {
