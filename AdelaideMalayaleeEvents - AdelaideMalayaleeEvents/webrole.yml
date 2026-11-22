@@ -1,17 +1,8 @@
-- adx_anonymoususersrole: true
-  adx_authenticatedusersrole: false
-  adx_description: Has the ability to view their information, current registered events and previous events
-  adx_name: Customer
-  adx_webroleid: 0e257eac-cf51-f111-bec7-6045bd4017cc
 - adx_anonymoususersrole: false
   adx_authenticatedusersrole: false
+  adx_description: PowerPages default administrator role (needed for functionality)
   adx_name: Administrators
   adx_webroleid: 2d2ada8f-583f-4d67-bee9-b235d7c61122
-- adx_anonymoususersrole: false
-  adx_authenticatedusersrole: false
-  adx_description: Registers their event into the system to be reviewed by the admin account holder
-  adx_name: Event Organiser
-  adx_webroleid: 6b2b87ca-cf51-f111-bec7-6045bd4017cc
 - adx_anonymoususersrole: false
   adx_authenticatedusersrole: true
   adx_name: Authenticated Users
@@ -23,7 +14,5 @@
 - adx_anonymoususersrole: false
   adx_authenticatedusersrole: false
   adx_description: Has control over the system and information being relayed from the organizer to the customer
-  adx_name: Admin
+  adx_name: AMTC Admin
   adx_webroleid: f566f785-cf51-f111-bec7-6045bd4017cc
-  statecode: 1
-  statuscode: 2

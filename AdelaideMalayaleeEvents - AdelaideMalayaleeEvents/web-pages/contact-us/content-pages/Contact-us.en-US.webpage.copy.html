@@ -17,15 +17,18 @@
       ><select id="inquiryType" required="">
         <option value="">Choose</option>
         <option value="question">Question</option>
-        <!--add-event option only for signed in user-->
-        {% if user %}
+        <!--add-event option only for signed-in users who have confirmed their email address-->
+        {% if user and user.emailaddress1confirmed %}
         <option value="add-event">Add Event</option>
         {% endif %}
       </select>
-      <!--Hint for non-user that they can register to add event-->
-      {% unless user%}
+      <!--Hints: not signed in -> sign in; signed in but email not confirmed -> confirm it on the Profile page-->
+      {% unless user %}
       <p class="sign-in-hint">Want to add an event? <a href="{{ website.sign_in_url_substitution }}">Sign in</a> first.</p>
       {% endunless %}
+      {% if user %}{% unless user.emailaddress1confirmed %}
+      <p class="sign-in-hint">Want to add an event? Please <a href="{{ sitemarkers['Profile'].url | default: '/profile/' }}">confirm your email address</a> first. You can resend the confirmation email from your profile.</p>
+      {% endunless %}{% endif %}
     </div>
     <!-- EVENT FIELDS -->
     <div id="eventFields" class="hidden">
