@@ -406,10 +406,10 @@ document.getElementById("filterPrice").onchange = renderEvents;
 })();
 
 // =========================================
-// Part 2: Gallery
+// Event Gallery
 //===========================================
 
-//*********safeAjax Helper from contact-us JS*********
+//*********safeAjax Helper same as contact-us JS*********
 function safeAjax(options, onSuccess, onError){
    function sendWithToken(token){
     try{
@@ -434,7 +434,7 @@ function safeAjax(options, onSuccess, onError){
 }
 //*******End of safeAjax() helper************ 
 
-//******PART 2's Settings, States and Elements************
+//******Gallery Part's Settings, States and Elements************
 const GALLERY_PAGE_SIZE = 6;
 let galleryPage = 1;            // which page of the gallery is showing
 let galleryCategories = [];     // the real categories, filled in by loadCategories()
@@ -631,7 +631,6 @@ function uploadPhoto(files, index){
     safeAjax(settings, onPhotosLoaded, onPhotosFailed);
   }
 
-  //*******PART 2's HELPERs ****************************
 
   // xml helper to prevent special characters from affecting xml
   function xmlEscape(text){
@@ -644,23 +643,9 @@ function uploadPhoto(files, index){
     return safe;
   }
 
-  // for sorting, convert the selected sorting option into FetchXML tags
-  function getSortOrderXML(sort){
-    for(let i=0;i<GALLERY_SORTS.length; i++){
-      if(GALLERY_SORTS[i].value === sort){
-        return GALLERY_SORTS[i].order;//read the fetchXML filed
-      }
-    }
-    return GALLERY_SORTS[0].order;// the default 
-  }
-
-
-//************END of HELPERs */
-
-//*******PART 2's Functions ******************
-
-// --------Category SECTION-------------
-
+  
+// *********Gallery Filter Dropdown List**************
+// ===== Drop-Down List For Selecting Event Category=======
 // handler 1 for loadCategories()
 function onCategoriesLoaded(data){
   // called when result came back
@@ -707,10 +692,7 @@ function loadCategories(){
 }
 
 
-
-//---------END of Category-Part 2----------
-
-//--------Sorting SECTION----------------------
+//====== Drop-Down List for sorting event=========
 // build the options in HTML
 function fillSortOptions(){
   // samely, specify which list element
@@ -722,10 +704,19 @@ function fillSortOptions(){
     select.appendChild(option);
   }
 }
-// read what user 
+
+// for sorting, convert the selected sorting option into FetchXML tags
+function getSortOrderXML(sort){
+  for(let i=0;i<GALLERY_SORTS.length; i++){
+    if(GALLERY_SORTS[i].value === sort){
+      return GALLERY_SORTS[i].order;//read the fetchXML filed
+    }
+  }
+  return GALLERY_SORTS[0].order;// the default 
+}
 
 
-// build the query based on user's choice
+// =====The Gallery Body Based on the drop-down lists=========
 // Read the filter bar and turn it into one FetchXML text for the current page
 function buildGalleryFetchXml() {
     // read the form
@@ -810,6 +801,7 @@ function onGalleryFailed(err) {
   galleryInfoEl.textContent = '';
   galleryStatusEl.textContent = 'Sorry, the events could not be loaded. Please refresh the page.';
 }
+// === loadGallery()===
 // ask the Web API for one page of events
 function loadGallery() {
   setGalleryBusy(true);
@@ -822,10 +814,7 @@ function loadGallery() {
   safeAjax(settings, onGalleryLoaded, onGalleryFailed);
 }
 
-
-
-
-
+// =====Event Cards in Gallery Grid=====
 // One event → one card element
 function makeGalleryCard(row) {
 
@@ -1000,7 +989,7 @@ function addGalleryMap(card, venue) {
 }
 
 // Grey out the buttons while a request is on its way 
-function setGalleryBusy(isBusy) {
+function setGalleryBusy(isBusy) {// isBusy, a boolean variable
   applyFiltersBtn.disabled = isBusy;
   clearFiltersBtn.disabled = isBusy;
   prevPageBtn.disabled = isBusy;
