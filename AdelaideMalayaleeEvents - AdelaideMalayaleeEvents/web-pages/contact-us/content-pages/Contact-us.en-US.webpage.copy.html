@@ -25,6 +25,9 @@
         {% assign canAddEvent = false %}
         {% if user %}
           {% if user.emailaddress1confirmed %}{% assign canAddEvent = true %}{% endif %}
+          {% assign isAmtcAdmin = user | has_role: 'AMTC Admin' %}
+          {% assign isAdministrator = user | has_role: 'Administrators' %}
+          {% if isAmtcAdmin or isAdministrator %}{% assign canAddEvent = true %}{% endif %}
           {% if user.roles contains 'AMTC Admin' or user.roles contains 'Administrators' %}{% assign canAddEvent = true %}{% endif %}
         {% endif %}
         {% if canAddEvent %}
