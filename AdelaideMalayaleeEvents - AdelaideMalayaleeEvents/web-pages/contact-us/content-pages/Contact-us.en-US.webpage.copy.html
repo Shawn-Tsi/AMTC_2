@@ -24,7 +24,8 @@
         {% endcomment %}
         {% assign canAddEvent = false %}
         {% if user %}
-          {% if user.emailaddress1confirmed %}{% assign canAddEvent = true %}{% endif %}
+          {% comment %} "Email Confirmed" on the contact's Web Authentication tab is the column adx_identity_emailaddress1confirmed {% endcomment %}
+          {% if user.adx_identity_emailaddress1confirmed %}{% assign canAddEvent = true %}{% endif %}
           {% assign isAmtcAdmin = user | has_role: 'AMTC Admin' %}
           {% assign isAdministrator = user | has_role: 'Administrators' %}
           {% if isAmtcAdmin or isAdministrator %}{% assign canAddEvent = true %}{% endif %}
