@@ -1,0 +1,17 @@
+{
+  "name": "powerpages-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:edge": "playwright test --project=msedge",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "dotenv": "^16.4.7"
+  },
+  "dependencies": {
+    "playwright-m365-helpers": "^0.0.8"
+  }
+}
