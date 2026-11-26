@@ -17,15 +17,31 @@
       ><select id="inquiryType" required="">
         <option value="">Choose</option>
         <option value="question">Question</option>
-        <!--add-event option only for signed in user-->
+        {% comment %}
+          Who may add events: signed-in users who have confirmed their email address,
+          plus admins (AMTC Admin or Administrators web role), who are trusted without confirming.
+          The role names are written out here: if a role is renamed, update this list too.
+        {% endcomment %}
+        {% assign canAddEvent = false %}
         {% if user %}
+          {% comment %} "Email Confirmed" on the contact's Web Authentication tab is the column adx_identity_emailaddress1confirmed {% endcomment %}
+          {% if user.adx_identity_emailaddress1confirmed %}{% assign canAddEvent = true %}{% endif %}
+          {% assign isAmtcAdmin = user | has_role: 'AMTC Admin' %}
+          {% assign isAdministrator = user | has_role: 'Administrators' %}
+          {% if isAmtcAdmin or isAdministrator %}{% assign canAddEvent = true %}{% endif %}
+          {% if user.roles contains 'AMTC Admin' or user.roles contains 'Administrators' %}{% assign canAddEvent = true %}{% endif %}
+        {% endif %}
+        {% if canAddEvent %}
         <option value="add-event">Add Event</option>
         {% endif %}
       </select>
-      <!--Hint for non-user that they can register to add event-->
-      {% unless user%}
+      <!--Hints: not signed in -> sign in; signed in but not allowed yet -> confirm email on the Profile page-->
+      {% unless user %}
       <p class="sign-in-hint">Want to add an event? <a href="{{ website.sign_in_url_substitution }}">Sign in</a> first.</p>
       {% endunless %}
+      {% if user %}{% unless canAddEvent %}
+      <p class="sign-in-hint">Want to add an event? Please <a href="{{ sitemarkers['Profile'].url | default: '/profile/' }}">confirm your email address</a> first. You can resend the confirmation email from your profile.</p>
+      {% endunless %}{% endif %}
     </div>
     <!-- EVENT FIELDS -->
     <div id="eventFields" class="hidden">

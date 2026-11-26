@@ -1,29 +1,20 @@
-- adx_anonymoususersrole: true
-  adx_authenticatedusersrole: false
-  adx_description: Has the ability to view their information, current registered events and previous events
-  adx_name: Customer
-  adx_webroleid: 0e257eac-cf51-f111-bec7-6045bd4017cc
 - adx_anonymoususersrole: false
   adx_authenticatedusersrole: false
+  adx_description: PowerPages default administrator role (needed for functionality)
   adx_name: Administrators
   adx_webroleid: 2d2ada8f-583f-4d67-bee9-b235d7c61122
 - adx_anonymoususersrole: false
-  adx_authenticatedusersrole: false
-  adx_description: Registers their event into the system to be reviewed by the admin account holder
-  adx_name: Event Organiser
-  adx_webroleid: 6b2b87ca-cf51-f111-bec7-6045bd4017cc
-- adx_anonymoususersrole: false
   adx_authenticatedusersrole: true
+  adx_description: Built-in role for everyone signed in. Used by 4 table permissions, including adding events and photos.
   adx_name: Authenticated Users
   adx_webroleid: b96fdda5-ea4d-412b-87a0-aacbef54347f
 - adx_anonymoususersrole: true
   adx_authenticatedusersrole: false
+  adx_description: 'Built-in role for logged-out visitors. Used by 3 table permissions: reading events, reading photos, sending enquiries.'
   adx_name: Anonymous Users
   adx_webroleid: c055882e-9324-4b88-a575-43d2b1856eb7
 - adx_anonymoususersrole: false
   adx_authenticatedusersrole: false
-  adx_description: Has control over the system and information being relayed from the organizer to the customer
-  adx_name: Admin
+  adx_description: Has control over the system and information being relayed from the organizer to the customer. The Event List - admin table permission and the Admin Dashboard access rule.
+  adx_name: AMTC Admin
   adx_webroleid: f566f785-cf51-f111-bec7-6045bd4017cc
-  statecode: 1
-  statuscode: 2

@@ -4,8 +4,7 @@
   adx_botschemaname: cr301_f96ec9d2-2b6d-42e2-994c-7b05c3ca1bc6
   adx_configjson: '{"isVisible":true,"botSchemaName":"cr301_f96ec9d2-2b6d-42e2-994c-7b05c3ca1bc6","version":"v2"}'
   adx_name: AdelaideMalayaleeEvents bot
-- adx_botconsumer_adx_webrole: []
-  adx_botconsumerid: d13d917f-fde2-f111-84ea-00224818094b
+- adx_botconsumerid: d13d917f-fde2-f111-84ea-00224818094b
   adx_botschemaname: cr301_b0a3702d-29d1-4531-ae96-3d064ced441d
   adx_configjson: '{"skillConfigViewName":"AdelaideMalayaleeEvents - AdelaideMalayaleeEvents bot Answers","botSchemaName":"cr301_b0a3702d-29d1-4531-ae96-3d064ced441d","version":"v2","isVisible":true}'
   adx_name: Bot Consumer
